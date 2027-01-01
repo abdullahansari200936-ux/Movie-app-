@@ -49,6 +49,9 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
 .dots i{width:6px;height:6px;border-radius:9px;background:#444}
 .dots i.on{background:#fff;width:16px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.head button{font-size:13px;padding:6px 14px;border-radius:30px}
+select{font:inherit;background:var(--card);color:var(--ink);border:0;border-radius:12px;padding:12px}
 </style>
 </head>
 <body>
@@ -77,20 +80,27 @@ const key=()=>TMDB_KEY||get("tmdb","");
 let auth=null;
 if(FIREBASE.apiKey&&window.firebase){firebase.initializeApp(FIREBASE);auth=firebase.auth();auth.onAuthStateChanged(()=>{if(tab==="Settings")show(tab)})}
 
+const lang=get("lang","en");
+const HI={"Recommended for You":"आपके लिए","Best TV Shows":"बेहतरीन TV शो","Trending Worldwide":"दुनिया में ट्रेंडिंग","Loading…":"लोड हो रहा है…","Add your TMDB API key in Settings.":"Settings में अपनी TMDB API key डालें।","Could not load":"लोड नहीं हुआ","Try again":"फिर कोशिश करें","Top Trending":"टॉप ट्रेंडिंग","All movies and series":"सभी मूवी और सीरीज़","See all":"सभी देखें","Load more":"और लोड करें","Nothing here yet.":"अभी यहाँ कुछ नहीं है।","Watch trailer":"ट्रेलर देखें","Search movies or series":"मूवी या सीरीज़ खोजें","Local video player":"लोकल वीडियो प्लेयर","Choose a video saved on your phone.":"फ़ोन में सेव वीडियो चुनें।","This format will not play. Try MP4.":"यह फ़ॉर्मेट नहीं चलेगा। MP4 आज़माएँ।","Watch history":"देखी हुई","Clear history":"हिस्ट्री साफ़ करें","Account":"अकाउंट","Log in":"लॉग इन","Log out":"लॉग आउट","Create account":"नया अकाउंट बनाएँ","Log in with Google":"Google से लॉग इन","Password (6+ characters)":"पासवर्ड (6+ अक्षर)","Save key":"Key सेव करें","Language":"भाषा","Loading trailer…":"ट्रेलर लोड हो रहा है…","No trailer available.":"ट्रेलर उपलब्ध नहीं है।","Close":"बंद करें","Home":"होम","Search":"खोजें","Download":"डाउनलोड","History":"हिस्ट्री","Settings":"सेटिंग","All":"सभी"};
+const t=s=>lang==="hi"&&HI[s]||s;
 async function api(path,params={}){
-  const q=new URLSearchParams({api_key:key(),...params});
+  const q=new URLSearchParams({api_key:key(),language:lang==='hi'?'hi-IN':'en-US',...params});
   let err;
   for(const host of ["api.themoviedb.org","api.tmdb.org"]){
     try{
       const r=await fetch(`https://${host}/3${path}?${q}`,{signal:AbortSignal.timeout(8000)});
       if(r.ok)return await r.json();
       err=Error("TMDB error "+r.status);
-    }catch{err=Error("Network TMDB tak nahi pahunch raha")}
+    }catch{err=Error("Cannot reach TMDB. Check your network")}
   }
   throw err;
 }
 const L=(type,lang,extra={})=>[type,{with_original_language:lang,...extra}];
+const tag=type=>d=>d.results.map(x=>({media_type:type,...x}));
 const CATS={
+  "Recommended for You":p=>{const w=get("history",[])[0];return w?api(`/${w.media_type}/${w.id}/recommendations`,{page:p}).then(tag(w.media_type)):api("/trending/all/day",{page:p}).then(tag("movie"))},
+  "Best TV Shows":p=>api("/discover/tv",{sort_by:"vote_average.desc","vote_count.gte":500,page:p}).then(tag("tv")),
+  "Trending Worldwide":p=>api("/trending/all/day",{page:p}).then(d=>d.results.filter(x=>x.media_type!=="person")),
   Hollywood:[L("movie","en"),L("tv","en",{without_genres:"16"})],
   Bollywood:[L("movie","hi"),L("tv","hi")],
   Tollywood:[L("movie","te"),L("tv","te")],
@@ -102,12 +112,14 @@ const CATS={
   Cartoon:[L("tv","en",{with_genres:"16"}),L("movie","en",{with_genres:"16"})]
 };
 const cache={};
-async function load(name){
-  return cache[name]??=Promise.all(CATS[name].map(([t,p])=>
-    api("/discover/"+t,{sort_by:"popularity.desc",include_adult:false,...p})
+async function load(name,page=1){
+  const k=name+page;
+  if(typeof CATS[name]==="function")return CATS[name](page);
+  return cache[k]??=Promise.all(CATS[name].map(([t,p])=>
+    api("/discover/"+t,{sort_by:"popularity.desc",include_adult:false,page,...p})
     .then(d=>d.results.map(x=>({...x,media_type:t})))))
   .then(a=>a.flat().sort((x,y)=>y.popularity-x.popularity))
-  .catch(e=>{delete cache[name];throw e});
+  .catch(e=>{delete cache[k];throw e});
 }
 
 const items={};
@@ -115,30 +127,49 @@ function card(x){
   const k=x.media_type+x.id; items[k]=x;
   return `<div class="c" data-k="${k}"><img loading="lazy" alt="" src="${x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:""}"><span class="r">★ ${(x.vote_average||0).toFixed(1)}</span><p>${esc(x.title||x.name)}</p></div>`;
 }
-const grid=a=>a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<p class="pad dim">Abhi yahan kuch nahi hai.</p>`;
+const grid=a=>a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<p class="pad dim">${t("Nothing here yet.")}</p>`;
 
 const svg=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const ICONS={Home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",Search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",Download:"M12 3v12M7 10l5 5 5-5M4 20h16",History:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l4 2",Settings:"M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"};
+function endless(box,fetchPage){
+  let p=1,busy=false;const seen=new Set,g=document.createElement("div"),m=document.createElement("button");
+  g.className="grid";m.style.cssText="display:block;margin:14px auto";m.textContent=t("Loading…");box.append(g,m);
+  const io=new IntersectionObserver(e=>{if(e[0].isIntersecting)next()},{rootMargin:"600px"});
+  async function next(){
+    if(!box.isConnected){io.disconnect();return}
+    if(busy)return;busy=true;
+    try{
+      const a=await fetchPage(p);
+      if(!a.length||p>=500){io.disconnect();m.remove()}
+      g.insertAdjacentHTML("beforeend",a.filter(x=>!seen.has(x.media_type+x.id)&&seen.add(x.media_type+x.id)).map(card).join(""));
+      p++;busy=false;m.textContent=t("Load more");
+      if(m.isConnected){io.unobserve(m);io.observe(m)}
+    }catch{busy=false;m.textContent=t("Try again")}
+  }
+  m.onclick=next;io.observe(m);
+}
+const everything=page=>Promise.all(["movie","tv"].map(type=>api("/discover/"+type,{sort_by:"popularity.desc",include_adult:false,page}).then(d=>d.results.map(x=>({...x,media_type:type}))))).then(a=>a.flat());
 let tab="Home",cat="All",run=0;
 async function home(){
   const id=++run,v=$("#view");
-  if(!key()){v.innerHTML=`<p class="pad">Movies dekhne ke liye Settings me apni TMDB API key daalo.</p>`;return}
-  v.innerHTML=`<p class="pad dim">Load ho raha hai…</p>`;
+  if(!key()){v.innerHTML=`<p class="pad">${t("Add your TMDB API key in Settings.")}</p>`;return}
+  v.innerHTML=`<p class="pad dim">${t("Loading…")}</p>`;
   try{
-    if(cat!=="All"){const a=await load(cat);if(id===run&&tab==="Home")v.innerHTML=`<h2>${cat}</h2>`+grid(a);return}
+    if(cat!=="All"){v.innerHTML=`<h2>${t(cat)}</h2>`;endless(v,p=>load(cat,p));return}
     const names=Object.keys(CATS);
-    const done=await Promise.allSettled([api("/trending/all/week"),...names.map(load)]);
+    const done=await Promise.allSettled([api("/trending/all/week"),...names.map(n=>load(n))]);
     if(done.every(x=>x.status==="rejected"))throw done[0].reason;
     const [trend,...lists]=done.map((x,i)=>x.status==="fulfilled"?x.value:i?[]:{results:[]});
     if(id!==run||tab!=="Home")return;
     const top=trend.results.filter(x=>x.media_type!=="person");
     top.forEach(x=>items[x.media_type+x.id]=x);
-    const all=[...new Map(lists.flat().map(x=>[x.media_type+x.id,x])).values()];
-    v.innerHTML=`<h2>Top Trending</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div>`
-      +names.map((n,i)=>`<h2>${n}</h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>`).join("")
-      +`<h2>Saari movies aur series</h2>`+grid(all.sort(()=>Math.random()-.5));
+    
+    v.innerHTML=`<h2>${t("Top Trending")}</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div>`
+      +names.map((n,i)=>`<h2 class="head">${t(n)}<button data-all="${n}">${t("See all")}</button></h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>`).join("")
+      +`<h2>${t("All movies and series")}</h2><div id="allbox"></div>`;
   carousel(top.slice(0,10));
-  }catch(e){if(id===run)v.innerHTML=`<div class="pad"><p>Load nahi hua: ${esc(e.message)}</p><button onclick="home()">Dobara try karo</button></div>`}
+  endless($("#allbox"),everything);
+  }catch(e){if(id===run)v.innerHTML=`<div class="pad"><p>${t("Could not load")}: ${esc(e.message)}</p><button onclick="home()">${t("Try again")}</button></div>`}
 }
 
 const GENRE={28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",18:"Drama",10751:"Family",14:"Fantasy",27:"Horror",10749:"Romance",878:"Sci-Fi",53:"Thriller",10759:"Action",10765:"Sci-Fi",9648:"Mystery"};
@@ -155,21 +186,21 @@ function carousel(list){
     if(best===cur)return;cur=best;
     s.forEach((el,i)=>el.classList.toggle("act",i===best));
     const x=list[best],g=(x.genre_ids||[]).map(i=>GENRE[i]).filter(Boolean).slice(0,2).join(" / ");
-    $("#info").innerHTML=`<h3>${esc(x.title||x.name)}</h3><p class="dim">${(x.release_date||x.first_air_date||"").slice(0,4)} | ★ ${(x.vote_average||0).toFixed(1)}${g?" | "+g:""}</p><button class="play" data-k="${x.media_type+x.id}">▶ Trailer dekho</button><div class="dots">${list.map((_,i)=>`<i class="${i===best?"on":""}"></i>`).join("")}</div>`;
+    $("#info").innerHTML=`<h3>${esc(x.title||x.name)}</h3><p class="dim">${(x.release_date||x.first_air_date||"").slice(0,4)} | ★ ${(x.vote_average||0).toFixed(1)}${g?" | "+g:""}</p><button class="play" data-k="${x.media_type+x.id}">▶ ${t("Watch trailer")}</button><div class="dots">${list.map((_,i)=>`<i class="${i===best?"on":""}"></i>`).join("")}</div>`;
   };
   c.onscroll=draw;draw();
 }
 async function search(q){
   q=q.trim(); if(!q)return;
-  if(!key()){$("#res").innerHTML=`<p class="pad">Pehle Settings me TMDB key daalo.</p>`;return}
+  if(!key()){$("#res").innerHTML=`<p class="pad">${t("Add your TMDB API key in Settings.")}</p>`;return}
   set("searches",[q,...get("searches",[]).filter(s=>s!==q)].slice(0,12));
   try{const d=await api("/search/multi",{query:q,include_adult:false});
     $("#res").innerHTML=grid(d.results.filter(x=>x.media_type!=="person"))}
-  catch{$("#res").innerHTML=`<p class="pad">Search nahi hua, dobara try karo.</p>`}
+  catch{$("#res").innerHTML=`<p class="pad">${t("Try again")}</p>`}
 }
 function mic(){
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!S){$("#q").placeholder="Is browser me mic search nahi hai";return}
+  if(!S){$("#q").placeholder="Voice search is not supported here";return}
   const r=new S;r.lang="en-IN";r.onresult=e=>{$("#q").value=e.results[0][0].transcript;search($("#q").value)};r.start();
 }
 
@@ -179,20 +210,21 @@ function show(t){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.n===t));
   if(t==="Home")home();
   if(t==="Search"){
-    v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="Movie ya series dhundo"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
+    v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="${t("Search movies or series")}"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
     $("#q").onkeydown=e=>{if(e.key==="Enter")search(e.target.value)};$("#mic").onclick=mic;
   }
   if(t==="Download"){
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">Local video player</h2><p class="dim">Phone me save apni video chuno.</p><input type="file" id="file" accept="video/*,.mkv"><video id="vid" controls playsinline></video><p class="dim" id="msg"></p></div>`;
-    $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const p=$("#vid");URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(f);$("#msg").textContent=f.name;p.onerror=()=>$("#msg").textContent="Ye format is browser me nahi chalta. MP4 try karo.";p.play().catch(()=>{})};
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Local video player")}</h2><p class="dim">${t("Choose a video saved on your phone.")}</p><input type="file" id="file" accept="video/*,.mkv"><video id="vid" controls playsinline></video><p class="dim" id="msg"></p></div>`;
+    $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const p=$("#vid");URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(f);$("#msg").textContent=f.name;p.onerror=()=>$("#msg").textContent=t("This format will not play. Try MP4.");p.play().catch(()=>{})};
   }
-  if(t==="History")v.innerHTML=`<h2>Dekhi hui</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">History saaf karo</button></div>`;
+  if(t==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
   if(t==="Settings"){
     const u=auth?.currentUser;
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">Account</h2>${!auth?`<p class="dim">Login ke liye code me FIREBASE config daalo.</p>`:u?`<p>${esc(u.email)}</p><button id="out">Log out</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)"><button class="main" id="in">Log in</button><button id="up">Naya account banao</button><button id="gg">Google se log in</button>`}<p id="err" class="dim"></p><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">Key save karo</button><button id="clear">History saaf karo</button><p class="dim">Movie data TMDB se. This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
     const go=f=>f().catch(e=>$("#err").textContent=e.message);
     if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));$("#gg").onclick=()=>go(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider))}
     if($("#out"))$("#out").onclick=()=>auth.signOut();
+    $("#lang").value=lang;$("#lang").onchange=e=>{set("lang",e.target.value);location.reload()};
     $("#save").onclick=()=>{set("tmdb",$("#k").value.trim());Object.keys(cache).forEach(k=>delete cache[k]);show("Home")};
   }
   scrollTo(0,0);
@@ -201,25 +233,27 @@ function show(t){
 async function open_(x){
   const d=$("#dlg"),k=x.media_type+x.id;
   set("history",[x,...get("history",[]).filter(h=>h.media_type+h.id!==k)].slice(0,40));
-  d.innerHTML=`<div id="tr"><p class="dim">Trailer load ho raha hai…</p></div><h2 style="margin:10px 0">${esc(x.title||x.name)}</h2><p style="color:var(--gold)">TMDB ★ ${(x.vote_average||0).toFixed(1)}</p><p class="dim" style="margin:8px 0">${esc(x.overview)}</p><button class="main" id="close">Band karo</button>`;
+  d.innerHTML=`<div id="tr"><p class="dim">${t("Loading trailer…")}</p></div><h2 style="margin:10px 0">${esc(x.title||x.name)}</h2><p style="color:var(--gold)">TMDB ★ ${(x.vote_average||0).toFixed(1)}</p><p class="dim" style="margin:8px 0">${esc(x.overview)}</p><button class="main" id="close">${t("Close")}</button>`;
   d.showModal(); $("#close").onclick=()=>d.close();
   const box=$("#tr");
   try{const r=await api(`/${x.media_type}/${x.id}/videos`);
     const t=r.results.find(a=>a.site==="YouTube"&&a.type==="Trailer")||r.results.find(a=>a.site==="YouTube");
-    box.innerHTML=t?`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(t.key)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`:`<p class="dim">Iska trailer available nahi hai.</p>`;
-  }catch{box.innerHTML=`<p class="dim">Trailer load nahi hua.</p>`}
+    box.innerHTML=t?`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(t.key)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`:`<p class="dim">${t("No trailer available.")}</p>`;
+  }catch{box.innerHTML=`<p class="dim">${t("No trailer available.")}</p>`}
 }
 $("#dlg").onclose=()=>$("#dlg").innerHTML="";
 
+function pick(n){cat=n;[...$("#chips").children].forEach(b=>b.classList.toggle("on",b.dataset.c===n));home();scrollTo(0,0)}
 document.addEventListener("click",e=>{
+  const all=e.target.closest("[data-all]");if(all)pick(all.dataset.all);
   const c=e.target.closest("[data-k]"),s=e.target.closest("[data-s]");
   if(c&&items[c.dataset.k])open_(items[c.dataset.k]);
   if(s){$("#q").value=s.dataset.s;search(s.dataset.s)}
   if(e.target.id==="clear"){set("history",[]);show(tab)}
 });
-$("#chips").innerHTML=["All",...Object.keys(CATS)].map(n=>`<button class="${n==="All"?"on":""}">${n}</button>`).join("");
-$("#chips").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#chips").children].forEach(b=>b.classList.toggle("on",b===e.target));home()};
-["Home","Search","Download","History","Settings"].forEach(n=>{const b=document.createElement("button");b.dataset.n=n;b.innerHTML=svg(ICONS[n])+"<span>"+n+"</span>";b.onclick=()=>show(n);$("#nav").append(b)});
+$("#chips").innerHTML=["All",...Object.keys(CATS)].map(n=>`<button data-c="${n}" class="${n==="All"?"on":""}">${t(n)}</button>`).join("");
+$("#chips").onclick=e=>{const c=e.target.dataset.c;if(c)pick(c)};
+["Home","Search","Download","History","Settings"].forEach(n=>{const b=document.createElement("button");b.dataset.n=n;b.innerHTML=svg(ICONS[n])+"<span>"+t(n)+"</span>";b.onclick=()=>show(n);$("#nav").append(b)});
 show("Home");
 setTimeout(()=>{$("#splash").style.opacity=0;setTimeout(()=>$("#splash").remove(),400)},2000);
 </script>
