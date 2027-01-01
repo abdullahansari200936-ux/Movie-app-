@@ -259,6 +259,82 @@ dialog#dlg::backdrop{background:#000}
   .nb-info-card img{width:68px;flex:0 0 68px}
 }
 
+/* Direct MP4 download button */
+.nb-dl-direct{display:inline-flex;align-items:center;gap:4px;background:rgba(59,130,246,.18);border:1px solid rgba(96,165,250,.48);color:#93c5fd;font-weight:800;font-size:11.5px;padding:7px 11px;border-radius:10px;text-decoration:none;white-space:nowrap}
+
+/* ===== Ads & VIP Subscription System ===== */
+.nb-hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.nb-hdr-top h1{margin:0}
+.nb-vip-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px;background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(217,119,6,.18));border:1px solid rgba(251,191,36,.52);color:#fde68a;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.nb-vip-btn.is-vip{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(5,150,105,.18));border-color:rgba(52,211,153,.55);color:#6ee7b7}
+.nb-vip-btn svg{width:14px;height:14px}
+
+.nb-ad-card{position:relative;margin:14px 12px;padding:12px;border-radius:16px;background:linear-gradient(180deg,rgba(24,26,34,.96),rgba(14,15,21,.96));border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.4);overflow:hidden}
+.nb-ad-card.inline{margin:10px 0}
+.nb-ad-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.nb-ad-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#d1d5db;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:2px 7px;border-radius:6px}
+.nb-ad-dismiss{display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.38);color:#fde68a;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.nb-ad-ext-wrap{display:flex;justify-content:center;align-items:center;width:100%;min-height:92px;border-radius:12px;background:rgba(0,0,0,.28);overflow:hidden}
+.nb-ad-ext{width:100%;max-width:740px;border:0;display:block;background:transparent}
+.nb-ad-sponsor{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.nb-ad-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:0 0 44px;background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(234,88,12,.22));border:1px solid rgba(251,191,36,.42);color:#fde68a}
+.nb-ad-thumb{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:0 0 54px;background:#111}
+.nb-ad-body{flex:1;min-width:0}
+.nb-ad-body b{display:block;font-size:13.5px;color:#f9fafb;line-height:1.25}
+.nb-ad-body span{display:block;font-size:11.5px;color:#9ca3af;margin-top:2px;line-height:1.35}
+.nb-ad-cta{flex-shrink:0;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:800;background:#f59e0b;color:#111;border:0;cursor:pointer;text-decoration:none;white-space:nowrap}
+
+/* Top-layer Pre-roll & Rewarded Ad Dialog */
+dialog.nb-preroll{width:min(420px,94vw);max-width:94vw;max-height:92dvh;padding:0;margin:auto;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:#0e1017;color:#f3f4f6;box-shadow:0 24px 64px rgba(0,0,0,.85);overflow-y:auto}
+dialog.nb-preroll::backdrop{background:rgba(0,0,0,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nb-pr-wrap{padding:16px;display:flex;flex-direction:column;gap:12px}
+.nb-pr-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nb-pr-title{font-size:13px;font-weight:800;color:#f9fafb;display:flex;align-items:center;gap:6px}
+.nb-pr-timer{font-size:12px;font-weight:800;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.38);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.nb-pr-media{display:flex;justify-content:center;align-items:center;min-height:180px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.nb-pr-note{font-size:11.5px;color:#9ca3af;text-align:center;line-height:1.4;margin:0}
+.nb-pr-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nb-pr-skip{padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#1f2430;color:#f9fafb;font-weight:800;font-size:13px;cursor:pointer}
+.nb-pr-skip:disabled{opacity:.5;cursor:not-allowed}
+.nb-pr-skip.ready{background:#10b981;border-color:#34d399;color:#052e16}
+.nb-pr-vip{padding:11px 12px;border-radius:12px;border:1px solid rgba(251,191,36,.55);background:linear-gradient(135deg,#f59e0b,#d97706);color:#111;font-weight:900;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+
+/* VIP Subscription Modal */
+dialog#nbSubDlg{width:min(460px,95vw);max-width:95vw;max-height:90dvh;padding:0;margin:auto;border:1px solid rgba(251,191,36,.32);border-radius:22px;background:linear-gradient(180deg,#151722,#0b0c12);color:#f3f4f6;box-shadow:0 28px 80px rgba(0,0,0,.9);overflow-y:auto}
+dialog#nbSubDlg::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nb-sub-wrap{padding:18px;display:flex;flex-direction:column;gap:14px}
+.nb-sub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.nb-sub-head h2{margin:0;font-size:19px;display:flex;align-items:center;gap:7px;color:#fde68a}
+.nb-sub-head p{margin:4px 0 0;font-size:12px;color:#9ca3af;line-height:1.4}
+.nb-sub-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#f3f4f6;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.nb-perk-list{display:grid;gap:7px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.nb-perk-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#e5e7eb}
+.nb-perk-item svg{color:#34d399;flex-shrink:0}
+.nb-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nb-plan-card{position:relative;padding:12px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f3f4f6;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}
+.nb-plan-card.on{border-color:#fbbf24;background:linear-gradient(180deg,rgba(245,158,11,.22),rgba(245,158,11,.08));box-shadow:0 0 0 1px rgba(251,191,36,.35)}
+.nb-plan-tag{font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#111;background:#fbbf24;padding:2px 6px;border-radius:999px;margin-bottom:2px}
+.nb-plan-name{font-size:12px;font-weight:700;color:#d1d5db}
+.nb-plan-price{font-size:18px;font-weight:900;color:#fff}
+.nb-plan-sub{font-size:10.5px;color:#9ca3af}
+.nb-pay-box{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
+.nb-pay-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:800;border:0;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.nb-pay-btn.upi{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111}
+.nb-pay-btn.card{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.nb-pay-btn.demo{background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.45);color:#6ee7b7}
+.nb-pay-btn.off{background:rgba(239,68,68,.15);border:1px solid rgba(248,113,113,.4);color:#fca5a5}
+.nb-utr-row{display:flex;gap:6px}
+.nb-utr-row input{flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0c0d14;color:#fff;font-size:12.5px}
+.nb-utr-row button{padding:9px 13px;border-radius:10px;border:1px solid rgba(251,191,36,.45);background:rgba(245,158,11,.18);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.nb-sub-status{font-size:11.5px;color:#9ca3af;line-height:1.4;margin:0}
+
+/* Settings Monetization Panel */
+.nb-mon-box{display:grid;gap:10px;padding:13px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11)}
+.nb-mon-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.nb-mon-box textarea{width:100%;min-height:94px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b0c12;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;box-sizing:border-box;resize:vertical}
+.nb-mon-lbl{font-size:11.5px;color:#9ca3af;font-weight:700;margin-bottom:-4px}
+.nb-mon-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -267,10 +343,12 @@ dialog#dlg::backdrop{background:#000}
 <div id="fan"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="intro"><h2>Net Box</h2><p>Free Movies and TV Shows</p><button id="go">Get Started →</button></div>
 </div>
-<header><h1>Net Box</h1><div class="row chips" id="chips"></div></header>
+<header><div class="nb-hdr-top"><h1>Net Box</h1><button type="button" class="nb-vip-btn" id="nbHdrVip">★ VIP</button></div><div class="row chips" id="chips"></div></header>
 <main id="view"></main>
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog>
+<dialog id="nbSubDlg"></dialog>
+<dialog id="nbAdOverlay" class="nb-preroll" aria-live="polite"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
@@ -376,10 +454,11 @@ async function home(){
     const top=trend.results.filter(x=>x.media_type!=="person");
     top.forEach(x=>items[x.media_type+x.id]=x);
     
-    v.innerHTML=`<h2>${t("Top Trending")}</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div>`
+    v.innerHTML=`<h2>${t("Top Trending")}</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div><div id="nbHomeAd"></div>`
       +names.map((n,i)=>`<h2 class="head">${t(n)}<button data-all="${n}">${t("See all")}</button></h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>`).join("")
       +`<h2>${t("All movies and series")}</h2><div id="allbox"></div>`;
   carousel(top.slice(0,10));
+  nbRenderAdSlot($("#nbHomeAd"),false);
   endless($("#allbox"),everything);
   }catch(e){if(id===run)v.innerHTML=`<div class="pad"><p>${t("Could not load")}: ${esc(e.message)}</p><button onclick="home()">${t("Try again")}</button></div>`}
 }
@@ -427,15 +506,73 @@ function show(page){
   }
   if(page==="Stream")stream();
   if(page==="Download"){
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">In-App Downloads</h2><div id="nbTabActiveDl"></div><div id="nbOfflineList" style="display:grid;gap:9px"></div><video id="vid" controls playsinline style="margin-top:4px"></video><p class="dim" id="msg"></p><hr style="border:0;border-top:1px solid #262933;margin:8px 0"><h2 style="margin:0">${t("Local video player")}</h2><p class="dim">${t("Choose a video saved on your phone.")}</p><input type="file" id="file" accept="video/*,.mkv"></div>`;
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">In-App Downloads</h2><div id="nbTabActiveDl"></div><div id="nbDlTabAd"></div><div id="nbOfflineList" style="display:grid;gap:9px"></div><video id="vid" controls playsinline style="margin-top:4px"></video><p class="dim" id="msg"></p><hr style="border:0;border-top:1px solid #262933;margin:8px 0"><h2 style="margin:0">${t("Local video player")}</h2><p class="dim">${t("Choose a video saved on your phone.")}</p><input type="file" id="file" accept="video/*,.mkv"></div>`;
     $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;stopHls();const p=$("#vid");if(nbOfflineUrl){URL.revokeObjectURL(nbOfflineUrl);nbOfflineUrl=null}URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(f);$("#msg").textContent=f.name;p.onerror=()=>$("#msg").textContent=t("This format will not play. Try MP4.");p.play().catch(()=>{})};
+    nbRenderAdSlot($("#nbDlTabAd"),true);
     nbUpdateProgUi();
     nbRenderOfflineList();
   }
   if(page==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
   if(page==="Settings"){
     const u=auth?.currentUser;
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p><h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",8)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+    const mc=nbGetMonCfg();
+    const vipNow=nbIsVip();
+    const sub=nbGetSub();
+    const reqs=get("nb_sub_requests",[]);
+    const vipTxt=vipNow?(sub.plan==="lifetime"?"VIP Active · Lifetime":`VIP Active · till ${new Date(sub.until).toLocaleDateString()}`):"Free Plan · Ads Active";
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p>`
+      +`<div class="nb-mon-box"><div class="nb-mon-row"><b style="display:inline-flex;align-items:center;gap:6px;color:#fde68a">${NB_ICO.crown()} Net Box VIP Pro</b><span style="font-size:11.5px;font-weight:800;color:${vipNow?"#34d399":"#9ca3af"}">${esc(vipTxt)}</span></div><p class="dim" style="margin:0;font-size:11.5px">Remove all banner, pre-roll & download ads with a VIP plan.</p><button type="button" class="nb-pay-btn upi" id="nbSetOpenVip">${NB_ICO.crown()} ${vipNow?"Manage VIP Plan":"Upgrade to VIP (Ad-Free)"}</button></div>`
+      +`<div class="nb-mon-box"><div class="nb-mon-row"><b>Ads & Subscription Manager</b><span class="dim" style="font-size:11px">Owner Settings</span></div>`
+      +`<label class="nb-mon-row" style="cursor:pointer"><span>Show Ads (Free users)</span><input type="checkbox" id="nbMonAdsOn" ${mc.adsEnabled?"checked":""} style="width:auto"></label>`
+      +`<div class="nb-mon-grid2"><div><div class="nb-mon-lbl">Pre-roll timer (sec)</div><input id="nbMonSec" type="number" min="3" max="30" value="${mc.preRollSec}"></div><div><div class="nb-mon-lbl">Every Nth stream</div><input id="nbMonEvery" type="number" min="1" max="10" value="${mc.preRollEvery}"></div></div>`
+      +`<div class="nb-mon-lbl">Adsterra / External Banner Code (HTML)</div><textarea id="nbMonBanner" placeholder="Paste Adsterra/Monetag banner code">${esc(mc.bannerCode)}</textarea>`
+      +`<div class="nb-mon-grid2"><button type="button" id="nbMonResetAd" style="font-size:11.5px">Reset Adsterra 160×300</button><button type="button" id="nbMonClearAd" style="font-size:11.5px">Clear Code</button></div>`
+      +`<div class="nb-mon-lbl">Optional Own Sponsor Ad (overrides banner)</div>`
+      +`<input id="nbMonSpTitle" value="${esc(mc.sponsorTitle)}" placeholder="Sponsor Title (leave blank for Adsterra)">`
+      +`<input id="nbMonSpDesc" value="${esc(mc.sponsorDesc)}" placeholder="Short subtitle">`
+      +`<div class="nb-mon-grid2"><input id="nbMonSpCta" value="${esc(mc.sponsorCta)}" placeholder="Button text (e.g. Visit)"><input id="nbMonSpImg" type="url" value="${esc(mc.sponsorImg)}" placeholder="Image URL (https://…)"></div>`
+      +`<input id="nbMonSpUrl" type="url" value="${esc(mc.sponsorUrl)}" placeholder="Sponsor Link (https://…)">`
+      +`<div class="nb-mon-lbl">Owner Payment Details (Money goes to you)</div>`
+      +`<div class="nb-mon-grid2"><input id="nbMonUpi" value="${esc(mc.upiId)}" placeholder="UPI ID (you@upi)"><input id="nbMonPayee" value="${esc(mc.payeeName)}" placeholder="Payee Name"></div>`
+      +`<input id="nbMonPayUrl" type="url" value="${esc(mc.payUrl)}" placeholder="Razorpay / Stripe Link (https://…)">`
+      +`<button type="button" class="main" id="nbMonSave">Save Ads & VIP Settings</button>`
+      +`<p class="dim" id="nbMonMsg" style="margin:0;font-size:11.5px">${reqs.length?`Saved UTR requests on this device: ${reqs.length}`:""}</p>`
+      +`${reqs.length?`<button type="button" id="nbMonClearReqs" style="font-size:11.5px">Clear Saved UTR Requests (${reqs.length})</button>`:""}</div>`
+      +`<h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",8)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">Download API Server URL</h2><input id="nbApiOverride" type="url" value="${esc(get("nb_api_base",""))}" placeholder="Optional custom backend URL (https://…)"><button id="nbSaveApi">Save API URL</button><p class="dim" id="nbApiMsg" style="font-size:11.5px"></p><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+    $("#nbSetOpenVip").onclick=()=>nbOpenSubModal();
+    $("#nbMonResetAd").onclick=()=>{$("#nbMonBanner").value=NB_DEFAULT_BANNER;$("#nbMonMsg").textContent="Default Adsterra 160×300 code loaded. Tap Save."};
+    $("#nbMonClearAd").onclick=()=>{$("#nbMonBanner").value="";$("#nbMonMsg").textContent="Cleared. Leave blank to use default Adsterra code or turn Ads OFF."};
+    $("#nbMonSave").onclick=()=>{
+      const spUrl=$("#nbMonSpUrl").value.trim(),spImg=$("#nbMonSpImg").value.trim(),payUrl=$("#nbMonPayUrl").value.trim(),upi=$("#nbMonUpi").value.trim();
+      if(spUrl&&!nbSafeHttpUrl(spUrl)){$("#nbMonMsg").textContent="Sponsor Link must start with https:// or http://";return}
+      if(spImg&&!nbSafeHttpUrl(spImg)){$("#nbMonMsg").textContent="Sponsor Image URL must start with https:// or http://";return}
+      if(payUrl&&!nbSafeHttpUrl(payUrl)){$("#nbMonMsg").textContent="Payment Link must start with https:// or http://";return}
+      if(upi&&!NB_UPI_RE.test(upi)){$("#nbMonMsg").textContent="Enter a valid UPI ID (e.g. name@okaxis).";return}
+      const next={
+        adsEnabled:$("#nbMonAdsOn").checked,
+        preRollSec:Math.max(3,Math.min(30,parseInt($("#nbMonSec").value,10)||5)),
+        preRollEvery:Math.max(1,Math.min(10,parseInt($("#nbMonEvery").value,10)||1)),
+        bannerCode:$("#nbMonBanner").value.trim()||NB_DEFAULT_BANNER,
+        sponsorTitle:$("#nbMonSpTitle").value.trim(),
+        sponsorDesc:$("#nbMonSpDesc").value.trim(),
+        sponsorCta:$("#nbMonSpCta").value.trim()||"Open",
+        sponsorImg:spImg,
+        sponsorUrl:spUrl,
+        upiId:upi,
+        payeeName:$("#nbMonPayee").value.trim()||"Net Box VIP",
+        payUrl:payUrl
+      };
+      set("nb_mon_cfg",next);
+      nbRefreshAds();
+      $("#nbMonMsg").textContent="Ads & VIP settings saved!";
+    };
+    const cr=$("#nbMonClearReqs");if(cr)cr.onclick=()=>{set("nb_sub_requests",[]);show("Settings")};
+    $("#nbSaveApi").onclick=()=>{
+      const apiOv=$("#nbApiOverride").value.trim().replace(/\/+$/,"");
+      if(apiOv&&nbSafeHttpUrl(apiOv)){set("nb_api_base",apiOv);$("#nbApiMsg").textContent="Saved."}
+      else if(!apiOv){set("nb_api_base","");$("#nbApiMsg").textContent="Reset to default."}
+      else{$("#nbApiMsg").textContent="Enter a valid https:// URL."}
+    };
     const go=f=>f().catch(e=>$("#err").textContent=e.message);
     if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));$("#gg").onclick=()=>go(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider))}
     if($("#out"))$("#out").onclick=()=>auth.signOut();
@@ -487,12 +624,12 @@ const SERVERS = [
       { key: 'hexa_su', short: 'Hexa.su Multi', desc: 'Clean 2026 Player · Audio & Language Switcher', tag: 'MULTI', isNew: true },
       { key: 'vidzee_wtf', short: 'VidZee Multi', desc: 'React Multi-Server Player · frame-ancestors *', tag: 'MULTI', isNew: true },
       { key: '111movies', short: '111Movies Gauss', desc: 'VidMario Backend · Gauss 1080p Engine', tag: 'GAUSS' },
-      // --- 5 BRAND-NEW DOWNLOAD-READY SERVERS ---
-      { key: 'vaultdl_direct', short: 'VaultDL Direct', desc: 'NEW In-App MP4/HLS Player · Audio Track + Offline DL', tag: 'NEW·DL', isNew: true, canDl: true },
-      { key: 'vidzen_fun', short: 'VidZen HD', desc: 'NEW Clean Next.js Player (cinezo.fun) · In-App DL', tag: 'NEW·DL', isNew: true, canDl: true },
-      { key: 'embed123_jw', short: '123Embed JW', desc: 'NEW JWPlayer (123embed.net) · ALLOWALL · In-App DL', tag: 'NEW·DL', isNew: true, canDl: true },
-      { key: 'vaplayer_ru', short: 'VAPlayer HD', desc: 'NEW Zero-Ad HD Engine (vaplayer.ru) · In-App DL', tag: 'NEW·DL', isNew: true, canDl: true },
-      { key: 'vidsrc_io', short: 'VidSrc.io HD', desc: 'NEW Fast Mirror (vidsrc.io) · Multi-Source · In-App DL', tag: 'NEW·DL', isNew: true, canDl: true }
+      // --- 5 BRAND-NEW WORKING IN-APP DOWNLOAD SERVERS (Direct Native MP4/HLS + Offline Save) ---
+      { key: 'dl_mp4_direct', short: 'BoltMP4 Direct', desc: 'NEW Direct MP4 · Hindi/TA/TE/EN · Save in App + File DL', tag: 'MP4·DL', isNew: true, canDl: true, dlNode: 'mp4' },
+      { key: 'dl_fortress_hd', short: 'Fortress HD', desc: 'NEW 1080p/480p Multi-Audio · Native Player + Offline DL', tag: 'HLS·DL', isNew: true, canDl: true, dlNode: 'fortress' },
+      { key: 'dl_astron_4k', short: 'Astron 4K', desc: 'NEW 4K Ultra HD Stream · Native Player + Offline DL', tag: '4K·DL', isNew: true, canDl: true, dlNode: 'astron' },
+      { key: 'dl_nomis_fhd', short: 'Nomis 1080p', desc: 'NEW Fast Multi-Mirror (Nomis/Faye) · Offline DL', tag: 'FHD·DL', isNew: true, canDl: true, dlNode: 'nomis' },
+      { key: 'dl_autoembed_co', short: 'HyperDL Auto', desc: 'NEW Auto Backup (Kage + autoembed.co) · In-App DL', tag: 'NEW·DL', isNew: true, canDl: true, dlNode: 'auto' }
     ];
 
 const SPECIAL_SERVERS_6 = [
@@ -551,6 +688,8 @@ const CINEMAOS_APK_HOST = 'https://ais-pre-oqszhn5t4gvfea23ys6hob-687420402750.a
     }
 
 function getNbApiBase(){
+  const ov=(get("nb_api_base","")||"").trim().replace(/\/+$/,"");
+  if(ov&&/^https?:\/\//i.test(ov))return ov;
   const isSameBackend=/^(localhost|127\.0\.0\.1|ais-(?:dev|pre)-)/i.test(location.hostname);
   return isSameBackend?"":CINEMAOS_APK_HOST;
 }
@@ -561,10 +700,24 @@ function nbProxyUrl(rawUrl, ref=""){
   return `${base}/api/cinemaos/proxy?url=${encodeURIComponent(rawUrl)}${refQ}`;
 }
 
+function nbDirectFileDlUrl(rawUrl, fileName, ref=""){
+  const base=getNbApiBase();
+  const refQ=ref?`&ref=${encodeURIComponent(ref)}`:"";
+  return `${base}/api/netbox/download-file?url=${encodeURIComponent(rawUrl)}&name=${encodeURIComponent(fileName||"NetBox_Video")}${refQ}`;
+}
+
 function nbFixProxyBase(u){
   if(!u)return u;
   if(u.startsWith("/api/cinemaos/proxy"))return getNbApiBase()+u;
   return u;
+}
+
+function nbSafeHttpUrl(u){
+  try{
+    if(!u)return "";
+    const parsed=new URL(u);
+    return (parsed.protocol==="https:"||parsed.protocol==="http:")?parsed.href:"";
+  }catch{return ""}
 }
 
 const ALL_SERVER_KEYS=[...SPECIAL_SERVERS_6.map(s=>s.key),...SERVERS.map(s=>s.key)];
@@ -628,11 +781,11 @@ function buildNbStreamUrl(server,type,id,s,e,lang,bust="",startSec=0){
           ? `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}?lang=${lang}${bust ? '&_sw=' + bust : ''}`
           : `https://player.vidzee.wtf/embed/movie/${id}?lang=${lang}${bust ? '&_sw=' + bust : ''}`,
     '111movies': build111MoviesUrl(type, id, s, e, lang, bust, startSec, 'Gauss'),
-    vaultdl_direct: 'inapp://vaultdl',
-    vidzen_fun: type === 'tv' ? `https://cinezo.fun/tv/${id}/${s}/${e}` : `https://cinezo.fun/movie/${id}`,
-    embed123_jw: type === 'tv' ? `https://play2.123embed.net/tv/${id}/${s}/${e}` : `https://play2.123embed.net/movie/${id}`,
-    vaplayer_ru: type === 'tv' ? `https://vaplayer.ru/embed/tv/${id}/${s}/${e}` : `https://vaplayer.ru/embed/movie/${id}`,
-    vidsrc_io: type === 'tv' ? `https://vidsrc.io/embed/tv/${id}/${s}/${e}` : `https://vidsrc.io/embed/movie/${id}`
+    dl_mp4_direct: 'inapp://dl_mp4_direct',
+    dl_fortress_hd: 'inapp://dl_fortress_hd',
+    dl_astron_4k: 'inapp://dl_astron_4k',
+    dl_nomis_fhd: 'inapp://dl_nomis_fhd',
+    dl_autoembed_co: type === 'tv' ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/movie/tmdb/${id}`
   };
   const specialUrls = {
         special_mapple: type === 'tv'
@@ -655,7 +808,8 @@ function buildNbStreamUrl(server,type,id,s,e,lang,bust="",startSec=0){
           : `https://vidbolt.xyz/movie/${id}?theme=e50914&autoPlay=true&audio=${dsLang}${bust ? '&_sw=' + bust : ''}`
       };
   const streamUrl=specialUrls[server]||urls[server]||urls["inapp_artplayer"];
-  const directUrl=server==="cinemaos"?buildCinemaosLiveUrl(type,id,s,e,startSec):server==="vaultdl_direct"?streamUrl:streamUrl;
+  const isDlSrv=!!SERVERS.find(sv=>sv.key===server&&sv.canDl);
+  const directUrl=server==="cinemaos"?buildCinemaosLiveUrl(type,id,s,e,startSec):isDlSrv?(type==="tv"?`https://autoembed.co/tv/tmdb/${id}-${s}-${e}`:`https://autoembed.co/movie/tmdb/${id}`):streamUrl;
   return{streamUrl,directUrl};
 }
 
@@ -747,9 +901,17 @@ async function nbFetchStreams(type,id,s,e,lang){
   return await r.json();
 }
 
-async function nbStartInAppDownload(srcItem, meta){
+async function nbStartInAppDownload(srcItem, meta, adPassed){
   if(nbActiveDl&&nbActiveDl.status==="downloading"){
     nbActiveDl.text="Finish or cancel current download first.";nbUpdateProgUi();return;
+  }
+  if(!adPassed && !nbIsVip() && nbGetMonCfg().adsEnabled){
+    nbRunPreRollAd({
+      mode:"reward",
+      reason:"Watch a short ad to start your free download — or go VIP for instant downloads.",
+      onDone:()=>nbStartInAppDownload(srcItem,meta,true)
+    });
+    return;
   }
   const {x,type,season,episode,audioLang}=meta;
   const epTag=type==="tv"?` S${season}E${episode}`:"";
@@ -825,16 +987,33 @@ async function nbStartInAppDownload(srcItem, meta){
     let segIdx=0;
     for(const line of rawLines){
       const tr=line.trim();
-      if(!tr||tr.startsWith("#")){rewrittenLines.push(line);continue}
+      if(!tr){rewrittenLines.push(line);continue}
+      if(tr.startsWith("#")){
+        // Rewrite #EXT-X-MAP:URI="..." so modern fMP4 HLS streams (e.g. Astron 4K) save & play offline
+        if(/^#EXT-X-MAP:/i.test(tr)&&/URI="([^"]+)"/i.test(tr)){
+          const patched=line.replace(/URI="([^"]+)"/i,(_m,uriVal)=>{
+            const absMap=nbFixProxyBase(uriVal);
+            segUrls.push(absMap);
+            const tok=`nbseg://${uid}::${segIdx}`;
+            segIdx++;
+            return `URI="${tok}"`;
+          });
+          rewrittenLines.push(patched);
+        }else{
+          rewrittenLines.push(line);
+        }
+        continue;
+      }
       const absSeg=nbFixProxyBase(tr);
       segUrls.push(absSeg);
       rewrittenLines.push(`nbseg://${uid}::${segIdx}`);
       segIdx++;
     }
     if(!segUrls.length)throw new Error("Empty HLS playlist");
+    if(segUrls.length>1800)throw new Error("Stream too large for in-app cache ("+segUrls.length+" parts). Use BoltMP4 Direct or Direct MP4 download!");
 
-    let completed=0,totalBytes=0;
-    const conc=3;
+    let completed=0,totalBytes=0,nextIdx=0;
+    const conc=4;
     const workers=Array.from({length:Math.min(conc,segUrls.length)},async()=>{
       while(true){
         const i=nextIdx++;
@@ -852,7 +1031,6 @@ async function nbStartInAppDownload(srcItem, meta){
         nbUpdateProgUi();
       }
     });
-    let nextIdx=0;
     await Promise.all(workers);
 
     await nbDbPut("videos",{
@@ -973,20 +1151,37 @@ let nbSrvFilterMode="all"; // "all" | "new"
 
 const stopNbPlayerHls=()=>{nbPlayerHls?.destroy();nbPlayerHls=null};
 
-async function nbPlayVaultDl(){
+function nbPickDlSourceIndex(sources, node){
+  if(!sources||!sources.length)return 0;
+  const match=(rx)=>sources.findIndex(s=>rx.test(`${s.label} ${s.scraper||""}`));
+  let idx=-1;
+  if(node==="mp4")idx=sources.findIndex(s=>!s.isHls);
+  else if(node==="fortress")idx=match(/fortress|alpha|beta|delta/i);
+  else if(node==="astron")idx=match(/astron|4k/i);
+  else if(node==="nomis")idx=match(/nomis|faye|cinevo/i);
+  else if(node==="auto")idx=match(/kage|phantom|vf/i);
+  if(idx>=0)return idx;
+  const anyMp4=sources.findIndex(s=>!s.isHls);
+  return anyMp4>=0?anyMp4:0;
+}
+
+async function nbPlayDirectDl(serverKey){
   if(!nbState)return;
+  const metaSrv=findAnyServerMeta(serverKey);
   const {x,type,season,episode,audioLang}=nbState;
   const wrap=$("#nbPlayerWrap"),tracks=$("#nbVaultTracks");
   if(!wrap)return;
   stopNbPlayerHls();clearTimeout(nbLoadTimer);
-  wrap.innerHTML=`<div class="nb-loader"><div class="nb-spin"></div><span>Resolving ${nbLangName(audioLang)} MP4/HLS direct stream…</span></div>`;
-  if(tracks){tracks.style.display="flex";tracks.innerHTML=`<span class="nb-lbl" style="margin:0;align-self:center">Loading ${nbLangName(audioLang)} tracks…</span>`}
+  const srvName=metaSrv?.short||"Direct DL";
+  wrap.innerHTML=`<div class="nb-loader"><div class="nb-spin"></div><span>Connecting ${esc(srvName)} (${nbLangName(audioLang)})…</span></div>`;
+  if(tracks){tracks.style.display="flex";tracks.innerHTML=`<span class="nb-lbl" style="margin:0;align-self:center">Loading ${nbLangName(audioLang)} downloadable tracks…</span>`}
   try{
     const data=await nbFetchStreams(type,x.id,season,episode,audioLang);
-    if(!nbState||nbState.server!=="vaultdl_direct"||nbState.mode!=="stream")return;
+    if(!nbState||nbState.server!==serverKey||nbState.mode!=="stream")return;
     const sources=data.sources||[];
-    if(!sources.length)throw new Error("No direct source found — try VidZen HD or 123Embed JW.");
+    if(!sources.length)throw new Error("No direct source found for this title.");
     nbState.resolvedSources=sources;
+    const cleanFileName=((x.title||x.name||"Video")+(type==="tv"?`_S${season}E${episode}`:"")+"_"+nbLangName(audioLang)).replace(/[^a-zA-Z0-9_-]+/g,"_");
     const playTrack=async idx=>{
       const sItem=sources[idx];if(!sItem||!nbState)return;
       nbState.activeTrack=idx;
@@ -1006,19 +1201,29 @@ async function nbPlayVaultDl(){
       vid.play().catch(()=>{});
       if(tracks){
         tracks.style.display="flex";
-        tracks.innerHTML=`<span class="nb-lbl" style="margin:0;align-self:center">Direct Tracks (${nbLangName(audioLang)}):</span>`+
+        const fileDlHref=nbDirectFileDlUrl(sItem.url,cleanFileName,sItem.referer||"");
+        tracks.innerHTML=`<span class="nb-lbl" style="margin:0;align-self:center">${esc(srvName)} · ${nbLangName(audioLang)}:</span>`+
           sources.slice(0,8).map((st,i)=>`<button type="button" class="${i===idx?"on":""}" data-vtr="${i}">${esc(st.label)} · ${st.isHls?"HLS":"MP4"}</button>`).join("")+
-          `<button type="button" id="nbVaultQuickDl" style="background:#10b981;color:#03150e;border-color:#34d399;font-weight:800">↓ Download This</button>`;
+          `<button type="button" id="nbVaultQuickDl" style="background:#10b981;color:#03150e;border-color:#34d399;font-weight:800">↓ Save in App</button>`+
+          (!sItem.isHls?`<a class="nb-dl-direct" href="${esc(fileDlHref)}" download="${esc(cleanFileName)}.mp4">↓ Direct MP4</a>`:"");
         tracks.querySelectorAll("[data-vtr]").forEach(b=>b.onclick=()=>playTrack(+b.dataset.vtr));
         const qd=$("#nbVaultQuickDl");if(qd)qd.onclick=()=>nbStartInAppDownload(sItem,nbState);
       }
       const dir=$("#nbDirect");if(dir)dir.href=px;
     };
-    const mp4First=sources.findIndex(s=>!s.isHls);
-    playTrack(mp4First>=0?mp4First:0);
+    const startIdx=nbPickDlSourceIndex(sources,metaSrv?.dlNode||"mp4");
+    playTrack(startIdx);
   }catch(e){
-    if(nbState&&nbState.server==="vaultdl_direct"){
-      wrap.innerHTML=`<div class="nb-loader"><span>${esc(e.message||"Direct stream failed")}</span></div>`;
+    if(nbState&&nbState.server===serverKey){
+      // For HyperDL Auto, fall back seamlessly to verified live autoembed.co player!
+      if(serverKey==="dl_autoembed_co"){
+        const aeUrl=type==="tv"?`https://autoembed.co/tv/tmdb/${x.id}-${season}-${episode}`:`https://autoembed.co/movie/tmdb/${x.id}`;
+        wrap.innerHTML=`<iframe id="nbIframe" src="${esc(aeUrl)}" referrerpolicy="no-referrer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; screen-wake-lock; web-share" allowfullscreen></iframe>`;
+        if(tracks)tracks.innerHTML=`<span class="nb-lbl" style="margin:0;color:#93c5fd">Playing AutoEmbed.co backup (${nbLangName(audioLang)}) — open Settings if custom API URL is needed.</span>`;
+        const dir=$("#nbDirect");if(dir)dir.href=aeUrl;
+        return;
+      }
+      wrap.innerHTML=`<div class="nb-loader"><span>${esc(e.message||"Direct stream failed")}</span><span style="font-size:11.5px;color:#9ca3af">Tip: Switch to HyperDL Auto or set Download API URL in Settings.</span></div>`;
       if(tracks)tracks.style.display="none";
     }
   }
@@ -1047,8 +1252,244 @@ const NB_ICO={
   folder:()=>nbIco(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,"nb-ico nb-ico-sm"),
   grid:()=>nbIco(`<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,"nb-ico nb-ico-sm"),
   row:()=>nbIco(`<rect x="2" y="6" width="6" height="12" rx="1"/><rect x="10" y="6" width="6" height="12" rx="1"/><rect x="18" y="6" width="4" height="12" rx="1"/>`,"nb-ico nb-ico-sm"),
-  check:()=>nbIco(`<path d="m5 12 5 5L20 7"/>`,"nb-ico nb-ico-sm")
+  check:()=>nbIco(`<path d="m5 12 5 5L20 7"/>`,"nb-ico nb-ico-sm"),
+  crown:()=>nbIco(`<path d="M3 18h18l-2-11-4.5 4L12 5l-2.5 6L5 7l-2 11z"/>`,"nb-ico nb-ico-sm","currentColor"),
+  shield:()=>nbIco(`<path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>`,"nb-ico nb-ico-sm")
 };
+
+// ===== ADS & VIP SUBSCRIPTION ENGINE (Live Adsterra 160x300 embedded) =====
+const NB_UPI_RE=/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/;
+const NB_DEFAULT_UPI="7037393343@superyes";
+const NB_DEFAULT_BANNER=`<script>
+  atOptions = {
+    'key' : 'bdc7932cf7dbb7087ebd1bf9311e996b',
+    'format' : 'iframe',
+    'height' : 300,
+    'width' : 160,
+    'params' : {}
+  };
+<\/script>
+<script data-cfasync="false" src="https://bancadeltempoidea.org/22/bdc7932cf7dbb7087ebd1bf9311e996b"><\/script>`;
+
+const NB_PLANS=[
+  {id:"monthly",name:"Monthly",price:99,days:30,tag:"",sub:"₹99 / 30 days"},
+  {id:"yearly",name:"Yearly",price:799,days:365,tag:"BEST VALUE",sub:"₹67 / month"},
+  {id:"lifetime",name:"Lifetime",price:1999,days:36500,tag:"ONE-TIME",sub:"Pay once forever"}
+];
+
+let nbStreamAdCounter=0;
+let nbAdTimerId=null;
+let nbPendingResumeFn=null;
+
+function nbDefaultMonCfg(){
+  return {
+    adsEnabled:true,
+    preRollSec:5,
+    preRollEvery:1,
+    bannerCode:NB_DEFAULT_BANNER,
+    sponsorTitle:"",
+    sponsorDesc:"",
+    sponsorCta:"Visit",
+    sponsorImg:"",
+    sponsorUrl:"",
+    upiId:NB_DEFAULT_UPI,
+    payeeName:"Net Box VIP",
+    payUrl:""
+  };
+}
+function nbGetMonCfg(){
+  const d=nbDefaultMonCfg();
+  const s=get("nb_mon_cfg",null);
+  if(!s||typeof s!=="object")return d;
+  return {
+    ...d,
+    ...s,
+    adsEnabled:typeof s.adsEnabled==="boolean"?s.adsEnabled:true,
+    preRollSec:Math.max(3,Math.min(30,parseInt(s.preRollSec,10)||5)),
+    preRollEvery:Math.max(1,Math.min(10,parseInt(s.preRollEvery,10)||1)),
+    bannerCode:(typeof s.bannerCode==="string"&&s.bannerCode.trim())?s.bannerCode.trim():NB_DEFAULT_BANNER,
+    upiId:(typeof s.upiId==="string"&&s.upiId.trim())?s.upiId.trim():NB_DEFAULT_UPI
+  };
+}
+function nbGetSub(){
+  const s=get("nb_vip_sub",null);
+  return (s&&typeof s==="object")?s:{active:false,plan:"",until:0,demo:false};
+}
+function nbIsVip(){
+  const s=nbGetSub();
+  return !!(s.active&&(s.plan==="lifetime"||s.until>Date.now()));
+}
+function nbUpdateVipUi(){
+  const vip=nbIsVip();
+  const hdr=$("#nbHdrVip");
+  if(hdr){
+    hdr.classList.toggle("is-vip",vip);
+    hdr.innerHTML=`${NB_ICO.crown()} ${vip?"VIP Active":"Go VIP"}`;
+  }
+  const top=$("#nbTopVip");
+  if(top){
+    top.classList.toggle("is-vip",vip);
+    top.innerHTML=`${NB_ICO.crown()} ${vip?"VIP":"No Ads"}`;
+  }
+}
+function nbAdParseHeight(code){
+  const m=String(code||"").match(/['"]height['"]\s*:\s*(\d+)/i);
+  const raw=m?parseInt(m[1],10):90;
+  return Math.max(60,Math.min(360,raw))+12;
+}
+function nbAdFrameHtml(code){
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:4px 0;background:transparent;display:flex;justify-content:center;align-items:center;min-height:100%;overflow:hidden}</style></head><body>${code}</body></html>`;
+}
+function nbMakeAdIframe(code){
+  const h=nbAdParseHeight(code);
+  return `<div class="nb-ad-ext-wrap" style="min-height:${h}px"><iframe class="nb-ad-ext" title="Advertisement" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" loading="lazy" scrolling="no" style="height:${h}px" srcdoc="${esc(nbAdFrameHtml(code))}"></iframe></div>`;
+}
+function nbRenderAdSlot(el, isInline){
+  if(!el)return;
+  const cfg=nbGetMonCfg();
+  if(nbIsVip()||!cfg.adsEnabled){el.innerHTML="";return}
+  const cls=isInline?"nb-ad-card inline":"nb-ad-card";
+  const topBar=`<div class="nb-ad-top"><span class="nb-ad-badge">AD · Sponsored</span><button type="button" class="nb-ad-dismiss" data-open-vip="1">${NB_ICO.crown()} Remove Ads</button></div>`;
+  const spUrl=nbSafeHttpUrl(cfg.sponsorUrl);
+  const spImg=nbSafeHttpUrl(cfg.sponsorImg);
+  if(cfg.sponsorTitle&&spUrl){
+    el.innerHTML=`<div class="${cls}">${topBar}<a class="nb-ad-sponsor" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${spImg?`<img class="nb-ad-thumb" alt="" src="${esc(spImg)}">`:`<div class="nb-ad-icon">${NB_ICO.spark()}</div>`}<div class="nb-ad-body"><b>${esc(cfg.sponsorTitle)}</b>${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div><span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span></a></div>`;
+  } else if(cfg.bannerCode){
+    el.innerHTML=`<div class="${cls}">${topBar}${nbMakeAdIframe(cfg.bannerCode)}</div>`;
+  } else {
+    el.innerHTML=`<div class="${cls}">${topBar}<div class="nb-ad-sponsor"><div class="nb-ad-icon">${NB_ICO.crown()}</div><div class="nb-ad-body"><b>Go Ad-Free with Net Box VIP</b><span>Zero ads, instant streaming & fast downloads.</span></div><button type="button" class="nb-ad-cta" data-open-vip="1">Go VIP</button></div></div>`;
+  }
+  el.querySelectorAll("[data-open-vip]").forEach(b=>b.onclick=()=>nbOpenSubModal());
+}
+function nbRefreshAds(){
+  nbUpdateVipUi();
+  nbRenderAdSlot($("#nbHomeAd"),false);
+  nbRenderAdSlot($("#nbDlTabAd"),true);
+  nbRenderAdSlot($("#nbStreamAd"),true);
+}
+function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
+  const cfg=nbGetMonCfg();
+  if(nbIsVip()||!cfg.adsEnabled){onDone();return}
+  if(mode==="stream"){
+    nbStreamAdCounter++;
+    if(cfg.preRollEvery>1&&((nbStreamAdCounter-1)%cfg.preRollEvery!==0)){onDone();return}
+  }
+  const ov=$("#nbAdOverlay");
+  if(!ov){onDone();return}
+  clearInterval(nbAdTimerId);
+  let left=cfg.preRollSec;
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;
+    finished=true;
+    clearInterval(nbAdTimerId);
+    if(ov.open)ov.close();
+    ov.innerHTML="";
+    onDone();
+  };
+  const spUrl=nbSafeHttpUrl(cfg.sponsorUrl);
+  const spImg=nbSafeHttpUrl(cfg.sponsorImg);
+  let mediaHtml="";
+  if(cfg.sponsorTitle&&spUrl){
+    mediaHtml=`<a class="nb-ad-sponsor" style="width:100%;flex-direction:column;text-align:center;gap:10px" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${spImg?`<img class="nb-ad-thumb" style="width:88px;height:88px;flex:0 0 auto" alt="" src="${esc(spImg)}">`:`<div class="nb-ad-icon" style="width:56px;height:56px">${NB_ICO.spark()}</div>`}<div class="nb-ad-body"><b>${esc(cfg.sponsorTitle)}</b>${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div><span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span></a>`;
+  } else if(cfg.bannerCode){
+    mediaHtml=nbMakeAdIframe(cfg.bannerCode);
+  } else {
+    mediaHtml=`<div class="nb-ad-sponsor" style="flex-direction:column;text-align:center;gap:10px"><div class="nb-ad-icon" style="width:56px;height:56px">${NB_ICO.crown()}</div><div class="nb-ad-body"><b>Net Box VIP Pro</b><span>Support the app or unlock ad-free streaming forever.</span></div></div>`;
+  }
+  const title=mode==="reward"?"Sponsored Ad · Unlock Download":"Sponsored Ad";
+  ov.innerHTML=`<div class="nb-pr-wrap"><div class="nb-pr-head"><span class="nb-pr-title">${NB_ICO.shield()} ${esc(title)}</span><span class="nb-pr-timer" id="nbPrTimer">Skip in ${left}s</span></div><div class="nb-pr-media">${mediaHtml}</div><p class="nb-pr-note">${esc(reason||"Free streaming is supported by ads. Upgrade to VIP for zero ads.")}</p><div class="nb-pr-actions"><button type="button" class="nb-pr-skip" id="nbPrSkip" disabled>Wait ${left}s…</button><button type="button" class="nb-pr-vip" id="nbPrVip">${NB_ICO.crown()} Go Ad-Free</button></div></div>`;
+  ov.oncancel=e=>{if(left>0)e.preventDefault();else{e.preventDefault();finish()}};
+  if(!ov.open)ov.showModal();
+  const skipBtn=$("#nbPrSkip"),tmr=$("#nbPrTimer");
+  $("#nbPrVip").onclick=()=>{
+    clearInterval(nbAdTimerId);
+    if(ov.open)ov.close();
+    ov.innerHTML="";
+    nbPendingResumeFn=mode==="stream"?onDone:null;
+    nbOpenSubModal();
+  };
+  skipBtn.onclick=()=>{if(left<=0)finish()};
+  nbAdTimerId=setInterval(()=>{
+    left--;
+    if(left<=0){
+      clearInterval(nbAdTimerId);
+      tmr.textContent="Ready";
+      skipBtn.disabled=false;
+      skipBtn.classList.add("ready");
+      skipBtn.textContent=mode==="reward"?"Start Download →":"Skip Ad →";
+    } else {
+      tmr.textContent=`Skip in ${left}s`;
+      skipBtn.textContent=`Wait ${left}s…`;
+    }
+  },1000);
+}
+function nbOpenSubModal(){
+  const d=$("#nbSubDlg");if(!d)return;
+  const cfg=nbGetMonCfg();
+  const curSub=nbGetSub();
+  const vip=nbIsVip();
+  let selPlan="yearly";
+  const render=()=>{
+    const p=NB_PLANS.find(x=>x.id===selPlan)||NB_PLANS[1];
+    const hasUpi=!!(cfg.upiId&&NB_UPI_RE.test(cfg.upiId));
+    const payHref=nbSafeHttpUrl(cfg.payUrl);
+    const upiHref=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.payeeName||"Net Box VIP")}&am=${encodeURIComponent(String(p.price))}&cu=INR&tn=${encodeURIComponent("Net Box VIP "+p.name)}`:"";
+    d.innerHTML=`<div class="nb-sub-wrap">`
+      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan||"VIP")}${curSub.demo?" · Preview Mode":""}) — All ads are turned off.`:`Choose a plan to watch movies & download completely ad-free.`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
+      +`<div class="nb-perk-list">`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Zero Banner, Pre-roll & Download Ads</div>`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Instant 1-Tap Movie & Episode Playback</div>`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Instant In-App & Direct MP4 Downloads</div>`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Direct Priority Support</div>`
+      +`</div>`
+      +`<div class="nb-plan-grid">${NB_PLANS.map(x=>`<button type="button" class="nb-plan-card${x.id===selPlan?" on":""}" data-plan="${x.id}">${x.tag?`<span class="nb-plan-tag">${esc(x.tag)}</span>`:""}<span class="nb-plan-name">${esc(x.name)}</span><span class="nb-plan-price">₹${x.price}</span><span class="nb-plan-sub">${esc(x.sub)}</span></button>`).join("")}</div>`
+      +`<div class="nb-pay-box">`
+      +`${hasUpi?`<a class="nb-pay-btn upi" href="${esc(upiHref)}">${NB_ICO.crown()} Pay ₹${p.price} via UPI App</a><div class="nb-utr-row"><input value="${esc(cfg.upiId)}" readonly aria-label="UPI ID"><button type="button" id="nbCopyUpiBtn">Copy UPI</button></div>`:`<p class="nb-sub-status">Owner can add a UPI ID in <b>Settings → Ads & VIP Manager</b> to accept direct payments.</p>`}`
+      +`${payHref?`<a class="nb-pay-btn card" href="${esc(payHref)}" target="_blank" rel="noopener noreferrer">${NB_ICO.ext()} Pay via Razorpay / Card Link</a>`:""}`
+      +`<div class="nb-utr-row"><input id="nbUtrIn" placeholder="After payment, enter UTR / Ref ID"><button type="button" id="nbUtrBtn">Submit</button></div>`
+      +`<p class="nb-sub-status" id="nbSubMsg">${hasUpi?"Payments go directly to the app owner's UPI. VIP activates once verified.":"Demo preview mode lets you test the ad-free experience on this device."}</p>`
+      +`${vip?`<button type="button" class="nb-pay-btn off" id="nbVipOff">Switch Back to Free (Show Ads)</button>`:`<button type="button" class="nb-pay-btn demo" id="nbVipDemo">${NB_ICO.spark()} Preview Ad-Free Mode (Local Test)</button>`}`
+      +`</div></div>`;
+    $("#nbSubX").onclick=()=>d.close();
+    d.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selPlan=b.dataset.plan;render()});
+    const cpUpi=$("#nbCopyUpiBtn");
+    if(cpUpi)cpUpi.onclick=async()=>{
+      try{await navigator.clipboard.writeText(cfg.upiId);cpUpi.textContent="Copied ✓"}
+      catch{const inp=cpUpi.previousElementSibling;inp?.select?.();cpUpi.textContent="Selected"}
+      setTimeout(()=>{if(cpUpi.isConnected)cpUpi.textContent="Copy UPI"},1800);
+    };
+    const utrBtn=$("#nbUtrBtn");
+    if(utrBtn)utrBtn.onclick=()=>{
+      const utr=$("#nbUtrIn").value.trim();
+      if(utr.length<6){$("#nbSubMsg").textContent="Enter a valid payment UTR / reference number (6+ chars).";return}
+      const reqs=get("nb_sub_requests",[]);
+      reqs.unshift({utr,plan:p.id,price:p.price,at:Date.now(),email:auth?.currentUser?.email||""});
+      set("nb_sub_requests",reqs.slice(0,50));
+      $("#nbUtrIn").value="";
+      $("#nbSubMsg").textContent=`Request saved (${utr}). Share this UTR with the app owner for VIP activation.`;
+    };
+    const demoBtn=$("#nbVipDemo");
+    if(demoBtn)demoBtn.onclick=()=>{
+      set("nb_vip_sub",{active:true,plan:p.id,until:Date.now()+p.days*86400000,demo:true});
+      nbRefreshAds();
+      d.close();
+    };
+    const offBtn=$("#nbVipOff");
+    if(offBtn)offBtn.onclick=()=>{
+      set("nb_vip_sub",{active:false,plan:"",until:0,demo:false});
+      nbRefreshAds();
+      render();
+    };
+  };
+  d.onclose=()=>{
+    const fn=nbPendingResumeFn;
+    nbPendingResumeFn=null;
+    if(fn&&$("#nbPlayerWrap")&&!$("#nbPlayerWrap").innerHTML.trim())fn();
+  };
+  render();
+  if(!d.open)d.showModal();
+}
 
 // ===== SMART CATEGORY MATCHER (Anime / Cartoon / Bollywood / Hollywood / Tollywood / K-Drama / Asian) =====
 function nbDetectCategory(x, detail){
@@ -1216,9 +1657,9 @@ function nbApplyStream(forceBust=false){
   set("nb_server",server);
   set("nb_lang",audioLang);
 
-  // If VaultDL Direct (brand-new native in-app player with MP4/HLS download)
-  if(server==="vaultdl_direct"){
-    nbPlayVaultDl();
+  // All 5 brand-new download-enabled servers use our native MP4/HLS player + offline download
+  if(meta&&meta.canDl){
+    nbPlayDirectDl(server);
     return;
   }
   if(tracks)tracks.style.display="none";
@@ -1251,8 +1692,10 @@ async function nbOpenDownloadPanel(){
       list.innerHTML=`<p class="dim" style="font-size:12px">No direct downloadable stream found for this title right now. Try switching language or episode.</p>`;
       return;
     }
-    list.innerHTML=sorted.slice(0,8).map((s,i)=>`
-      <div class="nb-dl-item">
+    const cleanFileName=((nbState.x.title||nbState.x.name||"Video")+(nbState.type==="tv"?`_S${nbState.season}E${nbState.episode}`:"")+"_"+nbLangName(nbState.audioLang)).replace(/[^a-zA-Z0-9_-]+/g,"_");
+    list.innerHTML=sorted.slice(0,10).map((s,i)=>{
+      const fileHref=!s.isHls?nbDirectFileDlUrl(s.url,cleanFileName,s.referer||""):"";
+      return `<div class="nb-dl-item">
         <div class="nb-dl-meta">
           <div class="nb-dl-name">${esc(s.label)}</div>
           <div class="nb-dl-sub">
@@ -1261,11 +1704,15 @@ async function nbOpenDownloadPanel(){
             ${s.quality?`<span>${esc(s.quality)}</span>`:""}
           </div>
         </div>
-        <button type="button" class="nb-dl-save" data-dlidx="${i}">${NB_ICO.dl()} Save in App</button>
-      </div>`).join("");
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="nb-dl-save" data-dlidx="${i}">${NB_ICO.dl()} Save in App</button>
+          ${fileHref?`<a class="nb-dl-direct" href="${esc(fileHref)}" download="${esc(cleanFileName)}.mp4">↓ Direct MP4</a>`:""}
+        </div>
+      </div>`;
+    }).join("");
     list.querySelectorAll("[data-dlidx]").forEach(b=>b.onclick=()=>nbStartInAppDownload(sorted[+b.dataset.dlidx],nbState));
   }catch{
-    list.innerHTML=`<p class="dim" style="font-size:12px">Could not fetch download streams right now. Check connection and try again.</p>`;
+    list.innerHTML=`<p class="dim" style="font-size:12px">Could not fetch download streams right now. Check connection or set Download API URL in Settings.</p>`;
   }
 }
 
@@ -1412,6 +1859,7 @@ async function open_(x){
           <span class="nb-badge nb-badge-gold">${NB_ICO.star("nb-ico")} ${(x.vote_average||0).toFixed(1)}</span>
         </div>
       </div>
+      <button type="button" class="nb-vip-btn" id="nbTopVip">${NB_ICO.crown()} ${nbIsVip()?"VIP":"No Ads"}</button>
       <button type="button" class="nb-x" id="nbCloseTop" aria-label="Close">${NB_ICO.close()}</button>
     </div>
 
@@ -1440,6 +1888,7 @@ async function open_(x){
       </div>
 
       <div id="nbInlineProg"></div>
+      <div id="nbStreamAd"></div>
 
       <div class="nb-dlpanel" id="nbDlPanel">
         <div class="nb-dlpanel-head">
@@ -1521,6 +1970,7 @@ async function open_(x){
   d.scrollTop=0;
   $("#nbBackBtn").onclick=()=>d.close();
   $("#nbCloseTop").onclick=()=>d.close();
+  $("#nbTopVip").onclick=()=>nbOpenSubModal();
   $("#nbPrev").onclick=()=>nbCycleServer(-1);
   $("#nbNext").onclick=()=>nbCycleServer(1);
   $("#nbReload").onclick=()=>nbApplyStream(true);
@@ -1568,8 +2018,10 @@ async function open_(x){
   $("#nbSrvFilter").oninput=e=>nbRender25(e.target.value);
 
   nbUpdateProgUi();
+  nbUpdateVipUi();
+  nbRenderAdSlot($("#nbStreamAd"),true);
   nbRender25("");
-  nbApplyStream(false);
+  nbRunPreRollAd({mode:"stream",reason:"Short ad before streaming starts — or go VIP for instant play.",onDone:()=>{if(nbState)nbApplyStream(false)}});
   if(type==="tv")nbInitTv();
   nbLoadDetailsAndSimilar(x,type);
 }
@@ -1594,6 +2046,8 @@ $("#chips").innerHTML=["All",...Object.keys(CATS)].map(n=>`<button data-c="${n}"
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c)pick(c)};
 ["Home","Search","Stream","Download","History","Settings"].forEach(n=>{const b=document.createElement("button");b.dataset.n=n;b.innerHTML=svg(ICONS[n])+"<span>"+t(n)+"</span>";b.onclick=()=>show(n);$("#nav").append(b)});
 show("Home");
+nbUpdateVipUi();
+$("#nbHdrVip").onclick=()=>nbOpenSubModal();
 $("#go").onclick=()=>{$("#splash").style.opacity=0;setTimeout(()=>$("#splash").remove(),400)};
 const fan=a=>a.slice(0,5).forEach((p,i)=>$("#fan").children[i].style.backgroundImage=`url(https://image.tmdb.org/t/p/w342${p})`);
 fan(get("fan",[]));
