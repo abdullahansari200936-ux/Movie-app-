@@ -139,37 +139,38 @@ dialog#dlg::backdrop{background:#000}
 .nb-prog-bar{width:100%;height:7px;background:#1f2937;border-radius:999px;overflow:hidden}
 .nb-prog-fill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:999px;transition:width .2s}
 .nb-prog-cancel{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px}
-/* TV Episodes — Premium Poster Cards */
+/* TV Episodes — Vertical Line-by-Line Poster List (Netflix Style) */
 .nb-epbox{background:rgba(15,18,26,.82);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:13px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .nb-ep-top{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:11px;flex-wrap:wrap}
 .nb-ep-top select{background:#1c2130;border:1px solid rgba(255,255,255,.16);color:#fff;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600}
-.nb-ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:380px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:3px}
-.nb-ep-btn{display:flex;flex-direction:column;text-align:left;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);color:#f3f4f6;padding:0;border-radius:13px;overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .12s,background .18s}
+.nb-ep-grid{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:3px}
+.nb-ep-btn{display:flex;flex-direction:row;align-items:stretch;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);color:#f3f4f6;padding:8px;gap:12px;border-radius:14px;overflow:hidden;flex-shrink:0;transition:border-color .18s,box-shadow .18s,transform .12s,background .18s}
 .nb-ep-btn:hover{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.07)}
-.nb-ep-btn:active{transform:scale(.97)}
+.nb-ep-btn:active{transform:scale(.985)}
 .nb-ep-btn.on{background:rgba(255,59,75,.14);border-color:#ff3b4b;box-shadow:0 0 18px rgba(255,59,75,.28)}
-.nb-ep-thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1d2230,#0f121a);overflow:hidden}
+.nb-ep-thumb{position:relative;flex:0 0 148px;width:148px;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#1d2230,#0f121a);overflow:hidden}
 .nb-ep-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
 .nb-ep-btn:hover .nb-ep-thumb img{transform:scale(1.04)}
-.nb-ep-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%);pointer-events:none}
-.nb-ep-num{position:absolute;top:7px;left:7px;z-index:2;background:rgba(0,0,0,.76);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nb-ep-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.72) 100%);pointer-events:none}
+.nb-ep-num{position:absolute;top:6px;left:6px;z-index:2;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.35px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .nb-ep-btn.on .nb-ep-num{background:#ff3b4b;border-color:#ff6b77}
-.nb-ep-rt{position:absolute;bottom:7px;right:7px;z-index:2;background:rgba(0,0,0,.78);color:#e5e7eb;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
-.nb-ep-rate{position:absolute;top:7px;right:7px;z-index:2;display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.76);border:1px solid rgba(255,200,87,.38);color:#ffd275;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.nb-ep-rt{position:absolute;bottom:6px;right:6px;z-index:2;background:rgba(0,0,0,.8);color:#e5e7eb;font-size:9.5px;font-weight:700;padding:1.5px 5px;border-radius:5px}
+.nb-ep-rate{position:absolute;top:6px;right:6px;z-index:2;display:inline-flex;align-items:center;gap:2.5px;background:rgba(0,0,0,.78);border:1px solid rgba(255,200,87,.38);color:#ffd275;font-size:9.5px;font-weight:700;padding:1.5px 5px;border-radius:6px}
 .nb-ep-playov{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
 .nb-ep-btn:hover .nb-ep-playov,.nb-ep-btn.on .nb-ep-playov{opacity:1}
-.nb-ep-playcirc{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.68);border:1.5px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.nb-ep-playcirc{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.68);border:1.5px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .nb-ep-btn.on .nb-ep-playcirc{background:#ff3b4b;border-color:#fff}
-.nb-ep-now{position:absolute;bottom:7px;left:7px;z-index:2;display:none;align-items:center;gap:4px;background:#ff3b4b;color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.4px}
+.nb-ep-now{position:absolute;bottom:6px;left:6px;z-index:2;display:none;align-items:center;gap:3px;background:#ff3b4b;color:#fff;font-size:9px;font-weight:800;padding:1.5px 5px;border-radius:5px;letter-spacing:.35px}
 .nb-ep-btn.on .nb-ep-now{display:inline-flex}
-.nb-ep-info{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
-.nb-ep-name{font-size:12.5px;font-weight:700;color:#f3f4f6;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
-.nb-ep-ov{font-size:11px;color:#9aa3b2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.nb-ep-info{padding:2px 2px 2px 0;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;flex:1}
+.nb-ep-name{font-size:13.5px;font-weight:700;color:#f3f4f6;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.nb-ep-ov{font-size:11.5px;color:#9aa3b2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 @media(max-width:560px){
-  .nb-ep-grid{grid-template-columns:repeat(2,1fr);gap:8px;max-height:340px}
-  .nb-ep-info{padding:7px 8px 8px}
-  .nb-ep-name{font-size:11.5px}
-  .nb-ep-ov{font-size:10.5px;-webkit-line-clamp:1}
+  .nb-ep-grid{max-height:380px;gap:8px}
+  .nb-ep-btn{padding:7px;gap:10px}
+  .nb-ep-thumb{flex:0 0 124px;width:124px}
+  .nb-ep-name{font-size:12.5px}
+  .nb-ep-ov{font-size:10.5px;-webkit-line-clamp:2}
 }
 /* Collapsible 25 Best Servers Panel (Open / Close toggle) */
 .nb-srv25{background:rgba(15,18,26,.86);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
