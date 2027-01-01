@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="google-site-verification" content="zkYRQFeoOwIkywiE2fctBfe7a_BKbfb8qaEDZAJC5TQ" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Net Box</title>
@@ -397,7 +396,7 @@ let unsubVip = null;
 window.NB_FB = {
   ready: true,
   currentUser: null,
-  async signInGoogle() { return signInWithPopup(fbAuth, googleProvider); },
+  signInGoogle() { return signInWithPopup(fbAuth, googleProvider); },
   async signInEmail(em, pw) { return signInWithEmailAndPassword(fbAuth, em, pw); },
   async signUpEmail(em, pw) {
     const cred = await createUserWithEmailAndPassword(fbAuth, em, pw);
@@ -499,12 +498,33 @@ const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const key=()=>TMDB_KEY||get("tmdb","");
 const nbUser=()=>window.NB_FB?.currentUser||null;
+const nbFbReady=()=>!!(window.NB_FB&&window.NB_FB.ready);
+function nbAuthErrMsg(e){
+  const code=String(e?.code||"");
+  const msg=String(e?.message||"");
+  if(code==="auth/unauthorized-domain"||/unauthorized-domain/i.test(msg)){
+    const h=location.hostname||"yeh domain";
+    return `Yeh domain ("${h}") Firebase me Authorized nahi hai. Live preview link par login karo, ya Firebase Console (hazel-range-kzp2g) → Authentication → Settings → Authorized domains me "${h}" add karo.`;
+  }
+  if(code==="auth/operation-not-allowed"||code==="auth/admin-restricted-operation"||/ADMIN_ONLY_OPERATION|operation-not-allowed/i.test(msg)){
+    return "Email/Password login abhi Firebase me OFF hai. Upar wala 'Log in with Google' button use karo (ya Firebase Console → Authentication → Sign-in method me Email/Password ON karo).";
+  }
+  if(code==="auth/popup-blocked")return "Browser ne popup block kar diya. Popup allow karo ya Chrome me kholkar Google Login try karo.";
+  if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return "Login window band ho gayi — dobara 'Log in with Google' dabao.";
+  if(code==="auth/network-request-failed")return "Internet connection check karke dobara try karo.";
+  if(code==="auth/invalid-email")return "Sahi email address daalo.";
+  if(code==="auth/weak-password")return "Password kam se kam 6 characters ka hona chahiye.";
+  if(code==="auth/email-already-in-use")return "Yeh email pehle se registered hai. Log in button try karo.";
+  if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")return "Email ya password galat hai.";
+  if(code==="nb/not-ready")return "Login load ho raha hai — 2 second baad dobara try karo.";
+  return msg||"Login fail ho gaya. Dobara try karo.";
+}
 const auth={
   get currentUser(){return nbUser()},
-  signInWithEmailAndPassword:(em,pw)=>window.NB_FB.signInEmail(em,pw),
-  createUserWithEmailAndPassword:(em,pw)=>window.NB_FB.signUpEmail(em,pw),
-  signInWithPopup:()=>window.NB_FB.signInGoogle(),
-  signOut:()=>window.NB_FB.signOut()
+  signInWithEmailAndPassword:(em,pw)=>{if(!nbFbReady())return Promise.reject({code:"nb/not-ready"});return window.NB_FB.signInEmail(em,pw)},
+  createUserWithEmailAndPassword:(em,pw)=>{if(!nbFbReady())return Promise.reject({code:"nb/not-ready"});return window.NB_FB.signUpEmail(em,pw)},
+  signInWithPopup:()=>{if(!nbFbReady())return Promise.reject({code:"nb/not-ready"});return window.NB_FB.signInGoogle()},
+  signOut:()=>{if(!nbFbReady())return Promise.resolve();return window.NB_FB.signOut()}
 };
 window.nbOnAuthChanged=()=>{
   if(typeof nbRefreshAds==="function")nbRefreshAds();
@@ -662,13 +682,14 @@ function show(page){
     const vipNow=nbIsVip();
     const sub=nbGetSub();
     const vipTxt=!u?"Login Required for Ad-Free":vipNow?(sub.plan==="lifetime"?"VIP Active · Lifetime":`VIP Active · till ${new Date(sub.until).toLocaleDateString()}`):"Free Plan · Ads Active";
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${u?`<p style="margin:0;color:#e5e7eb">${esc(u.email)}${u.emailVerified?` <span style="color:#34d399;font-size:11px;font-weight:800">✓ Verified</span>`:` <span style="color:#fbbf24;font-size:11px;font-weight:800">Verify email</span>`}</p>${u.emailVerified?"":`<button type="button" id="nbVerifyBtn">Resend verification email</button>`}<button id="out">${t("Log out")}</button>`:`<p class="dim" style="margin:0;font-size:12px">Sign in to unlock Ad-Free VIP membership and sync your subscription across devices.</p><button class="main" id="gg">${t("Log in with Google")}</button><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button>`}<p id="err" class="dim" style="margin:0;font-size:12px"></p>`
-      +`<div class="nb-mon-box"><div class="nb-mon-row"><b style="display:inline-flex;align-items:center;gap:6px;color:#fde68a">${NB_ICO.crown()} Net Box VIP Pro</b><span style="font-size:11.5px;font-weight:800;color:${vipNow?"#34d399":!u?"#fbbf24":"#9ca3af"}">${esc(vipTxt)}</span></div><p class="dim" style="margin:0;font-size:11.5px">${u?"Remove all banner, pre-roll & download ads with a VIP plan.":"Ad-free VIP ke liye pehle upar Login karo (Google ya Email se)."}</p><button type="button" class="nb-pay-btn upi" id="nbSetOpenVip">${NB_ICO.crown()} ${!u?"Login to Go Ad-Free":vipNow?"Manage VIP Plan":"Upgrade to VIP (Ad-Free)"}</button></div>`
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${u?`<p style="margin:0;color:#e5e7eb">${esc(u.email)}${u.emailVerified?` <span style="color:#34d399;font-size:11px;font-weight:800">✓ Verified</span>`:` <span style="color:#fbbf24;font-size:11px;font-weight:800">Verify email</span>`}</p>${u.emailVerified?"":`<button type="button" id="nbVerifyBtn">Resend verification email</button>`}<button id="out">${t("Log out")}</button>`:`<p class="dim" style="margin:0;font-size:12px">Sign in to unlock Ad-Free VIP membership and sync your subscription across devices.</p><button type="button" class="main" id="gg" style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800">${t("Log in with Google")}</button><p class="dim" style="margin:0;font-size:11px;color:#34d399">Recommended: 1-tap Google login (sabse fast & verified).</p><details style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#d1d5db">Email / Password login (optional)</summary><div style="display:grid;gap:8px;margin-top:10px"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button type="button" id="in">${t("Log in")}</button><button type="button" id="up">${t("Create account")}</button><p class="dim" style="margin:0;font-size:11px">Note: Email/Password sirf tab chalega jab Firebase Console me enable ho.</p></div></details>`}<p id="err" class="dim" style="margin:0;font-size:12px;line-height:1.45"></p>`
+      +`<div class="nb-mon-box"><div class="nb-mon-row"><b style="display:inline-flex;align-items:center;gap:6px;color:#fde68a">${NB_ICO.crown()} Net Box VIP Pro</b><span style="font-size:11.5px;font-weight:800;color:${vipNow?"#34d399":!u?"#fbbf24":"#9ca3af"}">${esc(vipTxt)}</span></div><p class="dim" style="margin:0;font-size:11.5px">${u?"Remove all banner, pre-roll & download ads with a VIP plan.":"Ad-free VIP ke liye pehle upar Google se Login karo."}</p><button type="button" class="nb-pay-btn upi" id="nbSetOpenVip">${NB_ICO.crown()} ${!u?"Login to Go Ad-Free":vipNow?"Manage VIP Plan":"Upgrade to VIP (Ad-Free)"}</button></div>`
       +`<h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",8)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
     $("#nbSetOpenVip").onclick=()=>nbOpenSubModal();
-    const vb=$("#nbVerifyBtn");if(vb)vb.onclick=async()=>{try{await window.NB_FB.resendVerification();$("#err").textContent="Verification email sent! Check inbox."}catch(e){$("#err").textContent=e.message}};
-    const go=f=>f().catch(e=>$("#err").textContent=e.message);
-    if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));}
+    const setErr=(msg,ok=false)=>{const el=$("#err");if(!el)return;el.style.color=ok?"#6ee7b7":"#fca5a5";el.textContent=msg};
+    const vb=$("#nbVerifyBtn");if(vb)vb.onclick=async()=>{try{await window.NB_FB.resendVerification();setErr("Verification email sent! Check inbox.",true)}catch(e){setErr(nbAuthErrMsg(e))}};
+    const go=f=>{setErr("Please wait…",true);try{Promise.resolve(f()).catch(e=>setErr(nbAuthErrMsg(e)))}catch(e){setErr(nbAuthErrMsg(e))}};
+    if($("#in")){$("#in").onclick=()=>{const em=$("#em").value.trim(),pw=$("#pw").value;if(!em||pw.length<6)return setErr("Sahi email aur 6+ character password daalo.");go(()=>auth.signInWithEmailAndPassword(em,pw))};$("#up").onclick=()=>{const em=$("#em").value.trim(),pw=$("#pw").value;if(!em||pw.length<6)return setErr("Sahi email aur 6+ character password daalo.");go(()=>auth.createUserWithEmailAndPassword(em,pw))};}
     if($("#gg"))$("#gg").onclick=()=>go(()=>auth.signInWithPopup());
     if($("#out"))$("#out").onclick=()=>auth.signOut();
     $("#ga").oninput=e=>{set("ga",50-e.target.value);glass()};$("#gb").oninput=e=>{set("gb",+e.target.value);glass()};
@@ -1598,9 +1619,10 @@ function nbOpenSubModal(){
       +`<p class="nb-sub-status" id="nbGateMsg">Login ke baad tum VIP plans dekh sakte ho aur payment reference submit kar sakte ho.</p>`
       +`</div></div>`;
     $("#nbSubX").onclick=()=>d.close();
-    $("#nbGateGoogle").onclick=async()=>{
-      try{await auth.signInWithPopup();}
-      catch(e){$("#nbGateMsg").textContent=e.message||"Google login failed."}
+    $("#nbGateGoogle").onclick=()=>{
+      const gm=$("#nbGateMsg");
+      if(gm){gm.style.color="#6ee7b7";gm.textContent="Opening Google Login…";}
+      auth.signInWithPopup().catch(e=>{if(gm){gm.style.color="#fca5a5";gm.textContent=nbAuthErrMsg(e);}});
     };
     $("#nbGateEmail").onclick=()=>{
       d.close();
