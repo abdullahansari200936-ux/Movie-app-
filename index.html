@@ -52,6 +52,12 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px}
 .head{display:flex;justify-content:space-between;align-items:center}
 .head button{font-size:13px;padding:6px 14px;border-radius:30px}
 select{font:inherit;background:var(--card);color:var(--ink);border:0;border-radius:12px;padding:12px}
+:root{--ga:.12;--gb:14px}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:40px;background:rgba(255,255,255,var(--ga));-webkit-backdrop-filter:blur(var(--gb)) saturate(180%);backdrop-filter:blur(var(--gb)) saturate(180%);border:1px solid #fff3;box-shadow:0 8px 30px #000a,inset 0 1px 1px #fff6}
+nav button{color:#eee;border-radius:32px;border:1px solid transparent;text-shadow:0 1px 3px #000;transition:transform .25s,background .25s}
+nav button.on{background:radial-gradient(circle at 30% 15%,#ffffff70,#ffffff18 60%);border-color:#fff5;box-shadow:inset 0 -2px 6px #fff3,0 3px 10px #0006;transform:scale(1.08)}
+input[type=range]{padding:0;accent-color:#ddd}
 </style>
 </head>
 <body>
@@ -81,7 +87,7 @@ let auth=null;
 if(FIREBASE.apiKey&&window.firebase){firebase.initializeApp(FIREBASE);auth=firebase.auth();auth.onAuthStateChanged(()=>{if(tab==="Settings")show(tab)})}
 
 const lang=get("lang","en");
-const HI={"Recommended for You":"आपके लिए","Best TV Shows":"बेहतरीन TV शो","Trending Worldwide":"दुनिया में ट्रेंडिंग","Loading…":"लोड हो रहा है…","Add your TMDB API key in Settings.":"Settings में अपनी TMDB API key डालें।","Could not load":"लोड नहीं हुआ","Try again":"फिर कोशिश करें","Top Trending":"टॉप ट्रेंडिंग","All movies and series":"सभी मूवी और सीरीज़","See all":"सभी देखें","Load more":"और लोड करें","Nothing here yet.":"अभी यहाँ कुछ नहीं है।","Watch trailer":"ट्रेलर देखें","Search movies or series":"मूवी या सीरीज़ खोजें","Local video player":"लोकल वीडियो प्लेयर","Choose a video saved on your phone.":"फ़ोन में सेव वीडियो चुनें।","This format will not play. Try MP4.":"यह फ़ॉर्मेट नहीं चलेगा। MP4 आज़माएँ।","Watch history":"देखी हुई","Clear history":"हिस्ट्री साफ़ करें","Account":"अकाउंट","Log in":"लॉग इन","Log out":"लॉग आउट","Create account":"नया अकाउंट बनाएँ","Log in with Google":"Google से लॉग इन","Password (6+ characters)":"पासवर्ड (6+ अक्षर)","Save key":"Key सेव करें","Language":"भाषा","Loading trailer…":"ट्रेलर लोड हो रहा है…","No trailer available.":"ट्रेलर उपलब्ध नहीं है।","Close":"बंद करें","Home":"होम","Search":"खोजें","Download":"डाउनलोड","History":"हिस्ट्री","Settings":"सेटिंग","All":"सभी"};
+const HI={"Glass effect":"ग्लास इफ़ेक्ट","Transparency":"पारदर्शिता","Blur":"धुंधलापन","Recommended for You":"आपके लिए","Best TV Shows":"बेहतरीन TV शो","Trending Worldwide":"दुनिया में ट्रेंडिंग","Loading…":"लोड हो रहा है…","Add your TMDB API key in Settings.":"Settings में अपनी TMDB API key डालें।","Could not load":"लोड नहीं हुआ","Try again":"फिर कोशिश करें","Top Trending":"टॉप ट्रेंडिंग","All movies and series":"सभी मूवी और सीरीज़","See all":"सभी देखें","Load more":"और लोड करें","Nothing here yet.":"अभी यहाँ कुछ नहीं है।","Watch trailer":"ट्रेलर देखें","Search movies or series":"मूवी या सीरीज़ खोजें","Local video player":"लोकल वीडियो प्लेयर","Choose a video saved on your phone.":"फ़ोन में सेव वीडियो चुनें।","This format will not play. Try MP4.":"यह फ़ॉर्मेट नहीं चलेगा। MP4 आज़माएँ।","Watch history":"देखी हुई","Clear history":"हिस्ट्री साफ़ करें","Account":"अकाउंट","Log in":"लॉग इन","Log out":"लॉग आउट","Create account":"नया अकाउंट बनाएँ","Log in with Google":"Google से लॉग इन","Password (6+ characters)":"पासवर्ड (6+ अक्षर)","Save key":"Key सेव करें","Language":"भाषा","Loading trailer…":"ट्रेलर लोड हो रहा है…","No trailer available.":"ट्रेलर उपलब्ध नहीं है।","Close":"बंद करें","Home":"होम","Search":"खोजें","Download":"डाउनलोड","History":"हिस्ट्री","Settings":"सेटिंग","All":"सभी"};
 const t=s=>lang==="hi"&&HI[s]||s;
 async function api(path,params={}){
   const q=new URLSearchParams({api_key:key(),language:lang==='hi'?'hi-IN':'en-US',...params});
@@ -149,6 +155,8 @@ function endless(box,fetchPage){
   m.onclick=next;io.observe(m);
 }
 const everything=page=>Promise.all(["movie","tv"].map(type=>api("/discover/"+type,{sort_by:"popularity.desc",include_adult:false,page}).then(d=>d.results.map(x=>({...x,media_type:type}))))).then(a=>a.flat());
+const glass=()=>{const s=document.documentElement.style;s.setProperty("--ga",get("ga",12)/100);s.setProperty("--gb",get("gb",14)+"px")};
+glass();
 let tab="Home",cat="All",run=0;
 async function home(){
   const id=++run,v=$("#view");
@@ -220,10 +228,11 @@ function show(t){
   if(t==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
   if(t==="Settings"){
     const u=auth?.currentUser;
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p><h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",14)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
     const go=f=>f().catch(e=>$("#err").textContent=e.message);
     if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));$("#gg").onclick=()=>go(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider))}
     if($("#out"))$("#out").onclick=()=>auth.signOut();
+    $("#ga").oninput=e=>{set("ga",50-e.target.value);glass()};$("#gb").oninput=e=>{set("gb",+e.target.value);glass()};
     $("#lang").value=lang;$("#lang").onchange=e=>{set("lang",e.target.value);location.reload()};
     $("#save").onclick=()=>{set("tmdb",$("#k").value.trim());Object.keys(cache).forEach(k=>delete cache[k]);show("Home")};
   }
