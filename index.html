@@ -139,13 +139,38 @@ dialog#dlg::backdrop{background:#000}
 .nb-prog-bar{width:100%;height:7px;background:#1f2937;border-radius:999px;overflow:hidden}
 .nb-prog-fill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:999px;transition:width .2s}
 .nb-prog-cancel{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px}
-/* TV Episodes */
+/* TV Episodes — Premium Poster Cards */
 .nb-epbox{background:rgba(15,18,26,.82);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:13px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.nb-ep-top{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}
-.nb-ep-top select{background:#1c2130;border:1px solid rgba(255,255,255,.14);color:#fff;padding:7px 12px;border-radius:10px;font-size:13px}
-.nb-ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:155px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
-.nb-ep-btn{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e5e7eb;padding:8px 10px;border-radius:10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nb-ep-btn.on{background:rgba(255,59,75,.18);border-color:#ff3b4b;color:#fff;font-weight:700}
+.nb-ep-top{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+.nb-ep-top select{background:#1c2130;border:1px solid rgba(255,255,255,.16);color:#fff;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600}
+.nb-ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:380px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:3px}
+.nb-ep-btn{display:flex;flex-direction:column;text-align:left;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);color:#f3f4f6;padding:0;border-radius:13px;overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .12s,background .18s}
+.nb-ep-btn:hover{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.07)}
+.nb-ep-btn:active{transform:scale(.97)}
+.nb-ep-btn.on{background:rgba(255,59,75,.14);border-color:#ff3b4b;box-shadow:0 0 18px rgba(255,59,75,.28)}
+.nb-ep-thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1d2230,#0f121a);overflow:hidden}
+.nb-ep-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.nb-ep-btn:hover .nb-ep-thumb img{transform:scale(1.04)}
+.nb-ep-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.nb-ep-num{position:absolute;top:7px;left:7px;z-index:2;background:rgba(0,0,0,.76);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nb-ep-btn.on .nb-ep-num{background:#ff3b4b;border-color:#ff6b77}
+.nb-ep-rt{position:absolute;bottom:7px;right:7px;z-index:2;background:rgba(0,0,0,.78);color:#e5e7eb;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
+.nb-ep-rate{position:absolute;top:7px;right:7px;z-index:2;display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.76);border:1px solid rgba(255,200,87,.38);color:#ffd275;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.nb-ep-playov{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+.nb-ep-btn:hover .nb-ep-playov,.nb-ep-btn.on .nb-ep-playov{opacity:1}
+.nb-ep-playcirc{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.68);border:1.5px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.nb-ep-btn.on .nb-ep-playcirc{background:#ff3b4b;border-color:#fff}
+.nb-ep-now{position:absolute;bottom:7px;left:7px;z-index:2;display:none;align-items:center;gap:4px;background:#ff3b4b;color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.4px}
+.nb-ep-btn.on .nb-ep-now{display:inline-flex}
+.nb-ep-info{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+.nb-ep-name{font-size:12.5px;font-weight:700;color:#f3f4f6;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.nb-ep-ov{font-size:11px;color:#9aa3b2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+@media(max-width:560px){
+  .nb-ep-grid{grid-template-columns:repeat(2,1fr);gap:8px;max-height:340px}
+  .nb-ep-info{padding:7px 8px 8px}
+  .nb-ep-name{font-size:11.5px}
+  .nb-ep-ov{font-size:10.5px;-webkit-line-clamp:1}
+}
 /* Collapsible 25 Best Servers Panel (Open / Close toggle) */
 .nb-srv25{background:rgba(15,18,26,.86);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .nb-srv25-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;user-select:none;transition:background .15s}
@@ -1294,7 +1319,34 @@ async function nbLoadEpisodes(seasonNum){
     if(!nbState||nbState.season!==seasonNum)return;
     const eps=data.episodes||[];
     if(!eps.length){epGrid.innerHTML=`<span class="dim" style="font-size:12px">No episodes found.</span>`;return}
-    epGrid.innerHTML=eps.map(ep=>`<button type="button" class="nb-ep-btn${nbState.episode===ep.episode_number?" on":""}" data-ep="${ep.episode_number}" title="${esc(ep.name||"Episode "+ep.episode_number)}">E${ep.episode_number} · ${esc(ep.name||"Episode "+ep.episode_number)}</button>`).join("");
+    const fallbackImg=nbState.x.backdrop_path
+      ?"https://image.tmdb.org/t/p/w500"+nbState.x.backdrop_path
+      :data.poster_path
+        ?"https://image.tmdb.org/t/p/w342"+data.poster_path
+        :nbState.x.poster_path
+          ?"https://image.tmdb.org/t/p/w342"+nbState.x.poster_path
+          :"";
+    epGrid.innerHTML=eps.map(ep=>{
+      const still=ep.still_path?"https://image.tmdb.org/t/p/w300"+ep.still_path:fallbackImg;
+      const nm=ep.name||("Episode "+ep.episode_number);
+      const rt=ep.runtime?`${ep.runtime}m`:"";
+      const rate=ep.vote_average>0?ep.vote_average.toFixed(1):"";
+      const ov=ep.overview||"";
+      return `<button type="button" class="nb-ep-btn${nbState.episode===ep.episode_number?" on":""}" data-ep="${ep.episode_number}" title="E${ep.episode_number} · ${esc(nm)}">
+        <span class="nb-ep-thumb">
+          ${still?`<img loading="lazy" decoding="async" alt="" src="${esc(still)}" onerror="this.style.display='none'">`:""}
+          <span class="nb-ep-num">EP ${ep.episode_number}</span>
+          ${rate?`<span class="nb-ep-rate">${NB_ICO.star("nb-ico")} ${rate}</span>`:""}
+          ${rt?`<span class="nb-ep-rt">${rt}</span>`:""}
+          <span class="nb-ep-now">PLAYING</span>
+          <span class="nb-ep-playov"><span class="nb-ep-playcirc">${NB_ICO.play()}</span></span>
+        </span>
+        <span class="nb-ep-info">
+          <span class="nb-ep-name">${esc(nm)}</span>
+          ${ov?`<span class="nb-ep-ov">${esc(ov)}</span>`:""}
+        </span>
+      </button>`;
+    }).join("");
     epGrid.querySelectorAll(".nb-ep-btn").forEach(b=>b.onclick=()=>{
       nbState.episode=+b.dataset.ep;
       epGrid.querySelectorAll(".nb-ep-btn").forEach(x=>x.classList.toggle("on",+x.dataset.ep===nbState.episode));
