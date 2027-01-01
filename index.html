@@ -39,6 +39,16 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px}
 .sb:focus-within{box-shadow:0 0 0 1px #777}
 .sb input{background:none;outline:0}
 .sb button{background:#333;border-radius:50%;padding:9px;display:flex}
+#car{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 21%;scrollbar-width:none}
+.s{flex:0 0 100%;max-width:260px;scroll-snap-align:center;cursor:pointer}
+.s img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border-radius:24px;border:2px solid transparent;background:var(--card)}
+.s.act img{border-color:#bbb;box-shadow:0 0 22px #fff3}
+#info{text-align:center;padding:8px 14px}
+#info h3{font-size:22px;margin-bottom:4px}
+.play{background:#f2f2f2;color:#000;font-weight:600;border-radius:30px;padding:10px 26px;margin-top:10px}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.dots i{width:6px;height:6px;border-radius:9px;background:#444}
+.dots i.on{background:#fff;width:16px}
 </style>
 </head>
 <body>
@@ -124,12 +134,31 @@ async function home(){
     const top=trend.results.filter(x=>x.media_type!=="person");
     top.forEach(x=>items[x.media_type+x.id]=x);
     const all=[...new Map(lists.flat().map(x=>[x.media_type+x.id,x])).values()];
-    v.innerHTML=`<h2>Top Trending</h2><div class="row">${top.slice(0,10).map(x=>`<div class="hero" data-k="${x.media_type+x.id}" style="background-image:url(https://image.tmdb.org/t/p/w780${x.backdrop_path})">${esc(x.title||x.name)} ★ ${x.vote_average.toFixed(1)}</div>`).join("")}</div>`
+    v.innerHTML=`<h2>Top Trending</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div>`
       +names.map((n,i)=>`<h2>${n}</h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>`).join("")
       +`<h2>Saari movies aur series</h2>`+grid(all.sort(()=>Math.random()-.5));
+  carousel(top.slice(0,10));
   }catch(e){if(id===run)v.innerHTML=`<div class="pad"><p>Load nahi hua: ${esc(e.message)}</p><button onclick="home()">Dobara try karo</button></div>`}
 }
 
+const GENRE={28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",18:"Drama",10751:"Family",14:"Fantasy",27:"Horror",10749:"Romance",878:"Sci-Fi",53:"Thriller",10759:"Action",10765:"Sci-Fi",9648:"Mystery"};
+function carousel(list){
+  const c=$("#car"),s=[...c.children];let cur=-1;
+  const draw=()=>{
+    const mid=c.scrollLeft+c.clientWidth/2;let best=0;
+    s.forEach((el,i)=>{
+      const o=(el.offsetLeft+el.offsetWidth/2-mid)/el.offsetWidth,n=Math.min(Math.abs(o),1);
+      el.style.transform=`perspective(700px) rotateY(${-Math.max(-1,Math.min(o,1))*28}deg) scale(${1-n*.16})`;
+      el.style.opacity=1-n*.45;
+      if(Math.abs(o)<.5)best=i;
+    });
+    if(best===cur)return;cur=best;
+    s.forEach((el,i)=>el.classList.toggle("act",i===best));
+    const x=list[best],g=(x.genre_ids||[]).map(i=>GENRE[i]).filter(Boolean).slice(0,2).join(" / ");
+    $("#info").innerHTML=`<h3>${esc(x.title||x.name)}</h3><p class="dim">${(x.release_date||x.first_air_date||"").slice(0,4)} | ★ ${(x.vote_average||0).toFixed(1)}${g?" | "+g:""}</p><button class="play" data-k="${x.media_type+x.id}">▶ Trailer dekho</button><div class="dots">${list.map((_,i)=>`<i class="${i===best?"on":""}"></i>`).join("")}</div>`;
+  };
+  c.onscroll=draw;draw();
+}
 async function search(q){
   q=q.trim(); if(!q)return;
   if(!key()){$("#res").innerHTML=`<p class="pad">Pehle Settings me TMDB key daalo.</p>`;return}
