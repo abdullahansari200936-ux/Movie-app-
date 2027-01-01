@@ -349,13 +349,145 @@ dialog#nbSubDlg::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px);-
 <dialog id="dlg"></dialog>
 <dialog id="nbSubDlg"></dialog>
 <dialog id="nbAdOverlay" class="nb-preroll" aria-live="polite"></dialog>
+<dialog id="nbUpdateDlg" class="nb-preroll" aria-live="assertive"></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot,
+  collection,
+  query,
+  where,
+  limit,
+  getDocs,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+const NB_FB_CFG = {
+  projectId: "hazel-range-kzp2g",
+  appId: "1:1076159711443:web:6235635a1b684db463ec26",
+  apiKey: "AIzaSyCjkwMYTnG3nGxX0N_6pyAeV8x9RPT2lWM",
+  authDomain: "hazel-range-kzp2g.firebaseapp.com",
+  firestoreDatabaseId: "ai-studio-remixmoviechest-6492da73-b0d9-4575-bf78-4770fb1248c6",
+  storageBucket: "hazel-range-kzp2g.firebasestorage.app",
+  messagingSenderId: "1076159711443"
+};
+
+const fbApp = initializeApp(NB_FB_CFG);
+const fbAuth = getAuth(fbApp);
+const fbDb = getFirestore(fbApp, NB_FB_CFG.firestoreDatabaseId);
+const googleProvider = new GoogleAuthProvider();
+let unsubVip = null;
+
+window.NB_FB = {
+  ready: true,
+  currentUser: null,
+  async signInGoogle() { return signInWithPopup(fbAuth, googleProvider); },
+  async signInEmail(em, pw) { return signInWithEmailAndPassword(fbAuth, em, pw); },
+  async signUpEmail(em, pw) {
+    const cred = await createUserWithEmailAndPassword(fbAuth, em, pw);
+    try { await sendEmailVerification(cred.user); } catch {}
+    return cred;
+  },
+  async resendVerification() {
+    if (fbAuth.currentUser) await sendEmailVerification(fbAuth.currentUser);
+  },
+  async signOut() { return signOut(fbAuth); },
+  async fetchMonConfig() {
+    try {
+      const snap = await getDoc(doc(fbDb, "netboxConfig", "monetization"));
+      return snap.exists() ? snap.data() : null;
+    } catch (err) {
+      console.warn("Config load skipped:", err?.message || err);
+      return null;
+    }
+  },
+  async submitPaymentRequest({ utr, plan, price }) {
+    const u = fbAuth.currentUser;
+    if (!u) throw new Error("Please log in first.");
+    if (!u.emailVerified) throw new Error("Please verify your email or sign in with Google first.");
+    const reqId = `req_${u.uid.slice(0, 12)}_${Date.now()}`;
+    await setDoc(doc(fbDb, "netboxPaymentRequests", reqId), {
+      uid: u.uid,
+      email: u.email,
+      utr: String(utr).trim().slice(0, 64),
+      plan,
+      price: Number(price),
+      status: "pending",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    return reqId;
+  },
+  async listMyRequests() {
+    const u = fbAuth.currentUser;
+    if (!u) return [];
+    try {
+      const q = query(
+        collection(fbDb, "netboxPaymentRequests"),
+        where("uid", "==", u.uid),
+        limit(10)
+      );
+      const snap = await getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    } catch (err) {
+      console.warn("My requests load failed:", err?.message || err);
+      return [];
+    }
+  }
+};
+
+// Live sync remote monetization config & update popup published by Owner Admin Panel
+onSnapshot(
+  doc(fbDb, "netboxConfig", "monetization"),
+  snap => {
+    if (snap.exists() && typeof window.nbApplyRemoteMonCfg === "function") {
+      window.nbApplyRemoteMonCfg(snap.data());
+    }
+  },
+  err => {
+    console.warn("Config live sync warning:", err?.message || err);
+  }
+);
+
+onAuthStateChanged(fbAuth, user => {
+  window.NB_FB.currentUser = user || null;
+  if (unsubVip) { unsubVip(); unsubVip = null; }
+  if (user) {
+    unsubVip = onSnapshot(
+      doc(fbDb, "netboxSubscriptions", user.uid),
+      snap => {
+        const data = snap.exists() ? snap.data() : null;
+        if (typeof window.nbSetRemoteVip === "function") window.nbSetRemoteVip(data);
+      },
+      err => {
+        console.warn("VIP sync warning:", err?.message || err);
+        if (typeof window.nbSetRemoteVip === "function") window.nbSetRemoteVip(null);
+      }
+    );
+  } else {
+    if (typeof window.nbSetRemoteVip === "function") window.nbSetRemoteVip(null);
+  }
+  if (typeof window.nbOnAuthChanged === "function") window.nbOnAuthChanged(user || null);
+});
+</script>
 <script>
 // ===== Yahan apni keys daalo =====
 const TMDB_KEY = "aad58179171f4cedafa9852f006c3052";   // themoviedb.org > Settings > API > API Key
-const FIREBASE = { apiKey:"AIzaSyDnQxlRF2f959AS0zsejTfn8zNS90_vMrk", authDomain:"net-box-a0894.firebaseapp.com", projectId:"net-box-a0894", storageBucket:"net-box-a0894.firebasestorage.app", messagingSenderId:"190641066877", appId:"1:190641066877:web:a64a1ec713c15a8b093214" };
 // Apni videos (jinke rights tumhare paas hain): {name:"Title", url:"https://.../video.mp4"}
 const MY_VIDEOS=[];
 // =================================
@@ -365,8 +497,19 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const key=()=>TMDB_KEY||get("tmdb","");
-let auth=null;
-if(FIREBASE.apiKey&&window.firebase){firebase.initializeApp(FIREBASE);auth=firebase.auth();auth.onAuthStateChanged(()=>{if(tab==="Settings")show(tab)})}
+const nbUser=()=>window.NB_FB?.currentUser||null;
+const auth={
+  get currentUser(){return nbUser()},
+  signInWithEmailAndPassword:(em,pw)=>window.NB_FB.signInEmail(em,pw),
+  createUserWithEmailAndPassword:(em,pw)=>window.NB_FB.signUpEmail(em,pw),
+  signInWithPopup:()=>window.NB_FB.signInGoogle(),
+  signOut:()=>window.NB_FB.signOut()
+};
+window.nbOnAuthChanged=()=>{
+  if(typeof nbRefreshAds==="function")nbRefreshAds();
+  if(tab==="Settings")show("Settings");
+  if($("#nbSubDlg")?.open && typeof nbOpenSubModal==="function")nbOpenSubModal();
+};
 
 const lang=get("lang","en");
 const HI={"Stream":"स्ट्रीम","Video name":"वीडियो का नाम","Video link (MP4 or M3U8)":"वीडियो लिंक (MP4 या M3U8)","Add and play":"जोड़ें और चलाएँ","Remove":"हटाएँ","Only add videos you own or have permission to stream.":"सिर्फ़ वही वीडियो जोड़ें जिनके अधिकार आपके पास हों।","Glass effect":"ग्लास इफ़ेक्ट","Transparency":"पारदर्शिता","Blur":"धुंधलापन","Recommended for You":"आपके लिए","Best TV Shows":"बेहतरीन TV शो","Trending Worldwide":"दुनिया में ट्रेंडिंग","Loading…":"लोड हो रहा है…","Add your TMDB API key in Settings.":"Settings में अपनी TMDB API key डालें।","Could not load":"लोड नहीं हुआ","Try again":"फिर कोशिश करें","Top Trending":"टॉप ट्रेंडिंग","All movies and series":"सभी मूवी और सीरीज़","See all":"सभी देखें","Load more":"और लोड करें","Nothing here yet.":"अभी यहाँ कुछ नहीं है।","Watch trailer":"ट्रेलर देखें","Watch now":"अभी देखें","Search movies or series":"मूवी या सीरीज़ खोजें","Local video player":"लोकल वीडियो प्लेयर","Choose a video saved on your phone.":"फ़ोन में सेव वीडियो चुनें।","This format will not play. Try MP4.":"यह फ़ॉर्मेट नहीं चलेगा। MP4 आज़माएँ।","Watch history":"देखी हुई","Clear history":"हिस्ट्री साफ़ करें","Account":"अकाउंट","Log in":"लॉग इन","Log out":"लॉग आउट","Create account":"नया अकाउंट बनाएँ","Log in with Google":"Google से लॉग इन","Password (6+ characters)":"पासवर्ड (6+ अक्षर)","Save key":"Key सेव करें","Language":"भाषा","Loading trailer…":"ट्रेलर लोड हो रहा है…","No trailer available.":"ट्रेलर उपलब्ध नहीं है।","Close":"बंद करें","Home":"होम","Search":"खोजें","Download":"डाउनलोड","History":"हिस्ट्री","Settings":"सेटिंग","All":"सभी"};
@@ -514,67 +657,18 @@ function show(page){
   }
   if(page==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
   if(page==="Settings"){
-    const u=auth?.currentUser;
-    const mc=nbGetMonCfg();
+    const u=nbUser();
     const vipNow=nbIsVip();
     const sub=nbGetSub();
-    const reqs=get("nb_sub_requests",[]);
-    const vipTxt=vipNow?(sub.plan==="lifetime"?"VIP Active · Lifetime":`VIP Active · till ${new Date(sub.until).toLocaleDateString()}`):"Free Plan · Ads Active";
-    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p>`
-      +`<div class="nb-mon-box"><div class="nb-mon-row"><b style="display:inline-flex;align-items:center;gap:6px;color:#fde68a">${NB_ICO.crown()} Net Box VIP Pro</b><span style="font-size:11.5px;font-weight:800;color:${vipNow?"#34d399":"#9ca3af"}">${esc(vipTxt)}</span></div><p class="dim" style="margin:0;font-size:11.5px">Remove all banner, pre-roll & download ads with a VIP plan.</p><button type="button" class="nb-pay-btn upi" id="nbSetOpenVip">${NB_ICO.crown()} ${vipNow?"Manage VIP Plan":"Upgrade to VIP (Ad-Free)"}</button></div>`
-      +`<div class="nb-mon-box"><div class="nb-mon-row"><b>Ads & Subscription Manager</b><span class="dim" style="font-size:11px">Owner Settings</span></div>`
-      +`<label class="nb-mon-row" style="cursor:pointer"><span>Show Ads (Free users)</span><input type="checkbox" id="nbMonAdsOn" ${mc.adsEnabled?"checked":""} style="width:auto"></label>`
-      +`<div class="nb-mon-grid2"><div><div class="nb-mon-lbl">Pre-roll timer (sec)</div><input id="nbMonSec" type="number" min="3" max="30" value="${mc.preRollSec}"></div><div><div class="nb-mon-lbl">Every Nth stream</div><input id="nbMonEvery" type="number" min="1" max="10" value="${mc.preRollEvery}"></div></div>`
-      +`<div class="nb-mon-lbl">Adsterra / External Banner Code (HTML)</div><textarea id="nbMonBanner" placeholder="Paste Adsterra/Monetag banner code">${esc(mc.bannerCode)}</textarea>`
-      +`<div class="nb-mon-grid2"><button type="button" id="nbMonResetAd" style="font-size:11.5px">Reset Adsterra 160×300</button><button type="button" id="nbMonClearAd" style="font-size:11.5px">Clear Code</button></div>`
-      +`<div class="nb-mon-lbl">Optional Own Sponsor Ad (overrides banner)</div>`
-      +`<input id="nbMonSpTitle" value="${esc(mc.sponsorTitle)}" placeholder="Sponsor Title (leave blank for Adsterra)">`
-      +`<input id="nbMonSpDesc" value="${esc(mc.sponsorDesc)}" placeholder="Short subtitle">`
-      +`<div class="nb-mon-grid2"><input id="nbMonSpCta" value="${esc(mc.sponsorCta)}" placeholder="Button text (e.g. Visit)"><input id="nbMonSpImg" type="url" value="${esc(mc.sponsorImg)}" placeholder="Image URL (https://…)"></div>`
-      +`<input id="nbMonSpUrl" type="url" value="${esc(mc.sponsorUrl)}" placeholder="Sponsor Link (https://…)">`
-      +`<div class="nb-mon-lbl">Owner Payment Details (Money goes to you)</div>`
-      +`<div class="nb-mon-grid2"><input id="nbMonUpi" value="${esc(mc.upiId)}" placeholder="UPI ID (you@upi)"><input id="nbMonPayee" value="${esc(mc.payeeName)}" placeholder="Payee Name"></div>`
-      +`<input id="nbMonPayUrl" type="url" value="${esc(mc.payUrl)}" placeholder="Razorpay / Stripe Link (https://…)">`
-      +`<button type="button" class="main" id="nbMonSave">Save Ads & VIP Settings</button>`
-      +`<p class="dim" id="nbMonMsg" style="margin:0;font-size:11.5px">${reqs.length?`Saved UTR requests on this device: ${reqs.length}`:""}</p>`
-      +`${reqs.length?`<button type="button" id="nbMonClearReqs" style="font-size:11.5px">Clear Saved UTR Requests (${reqs.length})</button>`:""}</div>`
-      +`<h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",8)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">Download API Server URL</h2><input id="nbApiOverride" type="url" value="${esc(get("nb_api_base",""))}" placeholder="Optional custom backend URL (https://…)"><button id="nbSaveApi">Save API URL</button><p class="dim" id="nbApiMsg" style="font-size:11.5px"></p><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+    const vipTxt=!u?"Login Required for Ad-Free":vipNow?(sub.plan==="lifetime"?"VIP Active · Lifetime":`VIP Active · till ${new Date(sub.until).toLocaleDateString()}`):"Free Plan · Ads Active";
+    v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${u?`<p style="margin:0;color:#e5e7eb">${esc(u.email)}${u.emailVerified?` <span style="color:#34d399;font-size:11px;font-weight:800">✓ Verified</span>`:` <span style="color:#fbbf24;font-size:11px;font-weight:800">Verify email</span>`}</p>${u.emailVerified?"":`<button type="button" id="nbVerifyBtn">Resend verification email</button>`}<button id="out">${t("Log out")}</button>`:`<p class="dim" style="margin:0;font-size:12px">Sign in to unlock Ad-Free VIP membership and sync your subscription across devices.</p><button class="main" id="gg">${t("Log in with Google")}</button><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button>`}<p id="err" class="dim" style="margin:0;font-size:12px"></p>`
+      +`<div class="nb-mon-box"><div class="nb-mon-row"><b style="display:inline-flex;align-items:center;gap:6px;color:#fde68a">${NB_ICO.crown()} Net Box VIP Pro</b><span style="font-size:11.5px;font-weight:800;color:${vipNow?"#34d399":!u?"#fbbf24":"#9ca3af"}">${esc(vipTxt)}</span></div><p class="dim" style="margin:0;font-size:11.5px">${u?"Remove all banner, pre-roll & download ads with a VIP plan.":"Ad-free VIP ke liye pehle upar Login karo (Google ya Email se)."}</p><button type="button" class="nb-pay-btn upi" id="nbSetOpenVip">${NB_ICO.crown()} ${!u?"Login to Go Ad-Free":vipNow?"Manage VIP Plan":"Upgrade to VIP (Ad-Free)"}</button></div>`
+      +`<h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",8)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
     $("#nbSetOpenVip").onclick=()=>nbOpenSubModal();
-    $("#nbMonResetAd").onclick=()=>{$("#nbMonBanner").value=NB_DEFAULT_BANNER;$("#nbMonMsg").textContent="Default Adsterra 160×300 code loaded. Tap Save."};
-    $("#nbMonClearAd").onclick=()=>{$("#nbMonBanner").value="";$("#nbMonMsg").textContent="Cleared. Leave blank to use default Adsterra code or turn Ads OFF."};
-    $("#nbMonSave").onclick=()=>{
-      const spUrl=$("#nbMonSpUrl").value.trim(),spImg=$("#nbMonSpImg").value.trim(),payUrl=$("#nbMonPayUrl").value.trim(),upi=$("#nbMonUpi").value.trim();
-      if(spUrl&&!nbSafeHttpUrl(spUrl)){$("#nbMonMsg").textContent="Sponsor Link must start with https:// or http://";return}
-      if(spImg&&!nbSafeHttpUrl(spImg)){$("#nbMonMsg").textContent="Sponsor Image URL must start with https:// or http://";return}
-      if(payUrl&&!nbSafeHttpUrl(payUrl)){$("#nbMonMsg").textContent="Payment Link must start with https:// or http://";return}
-      if(upi&&!NB_UPI_RE.test(upi)){$("#nbMonMsg").textContent="Enter a valid UPI ID (e.g. name@okaxis).";return}
-      const next={
-        adsEnabled:$("#nbMonAdsOn").checked,
-        preRollSec:Math.max(3,Math.min(30,parseInt($("#nbMonSec").value,10)||5)),
-        preRollEvery:Math.max(1,Math.min(10,parseInt($("#nbMonEvery").value,10)||1)),
-        bannerCode:$("#nbMonBanner").value.trim()||NB_DEFAULT_BANNER,
-        sponsorTitle:$("#nbMonSpTitle").value.trim(),
-        sponsorDesc:$("#nbMonSpDesc").value.trim(),
-        sponsorCta:$("#nbMonSpCta").value.trim()||"Open",
-        sponsorImg:spImg,
-        sponsorUrl:spUrl,
-        upiId:upi,
-        payeeName:$("#nbMonPayee").value.trim()||"Net Box VIP",
-        payUrl:payUrl
-      };
-      set("nb_mon_cfg",next);
-      nbRefreshAds();
-      $("#nbMonMsg").textContent="Ads & VIP settings saved!";
-    };
-    const cr=$("#nbMonClearReqs");if(cr)cr.onclick=()=>{set("nb_sub_requests",[]);show("Settings")};
-    $("#nbSaveApi").onclick=()=>{
-      const apiOv=$("#nbApiOverride").value.trim().replace(/\/+$/,"");
-      if(apiOv&&nbSafeHttpUrl(apiOv)){set("nb_api_base",apiOv);$("#nbApiMsg").textContent="Saved."}
-      else if(!apiOv){set("nb_api_base","");$("#nbApiMsg").textContent="Reset to default."}
-      else{$("#nbApiMsg").textContent="Enter a valid https:// URL."}
-    };
+    const vb=$("#nbVerifyBtn");if(vb)vb.onclick=async()=>{try{await window.NB_FB.resendVerification();$("#err").textContent="Verification email sent! Check inbox."}catch(e){$("#err").textContent=e.message}};
     const go=f=>f().catch(e=>$("#err").textContent=e.message);
-    if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));$("#gg").onclick=()=>go(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider))}
+    if($("#in")){$("#in").onclick=()=>go(()=>auth.signInWithEmailAndPassword($("#em").value,$("#pw").value));$("#up").onclick=()=>go(()=>auth.createUserWithEmailAndPassword($("#em").value,$("#pw").value));}
+    if($("#gg"))$("#gg").onclick=()=>go(()=>auth.signInWithPopup());
     if($("#out"))$("#out").onclick=()=>auth.signOut();
     $("#ga").oninput=e=>{set("ga",50-e.target.value);glass()};$("#gb").oninput=e=>{set("gb",+e.target.value);glass()};
     $("#lang").value=lang;$("#lang").onchange=e=>{set("lang",e.target.value);location.reload()};
@@ -718,6 +812,12 @@ function nbSafeHttpUrl(u){
     const parsed=new URL(u);
     return (parsed.protocol==="https:"||parsed.protocol==="http:")?parsed.href:"";
   }catch{return ""}
+}
+function nbSafeImgSrc(u){
+  const s=String(u||"").trim();
+  if(!s)return "";
+  if(s.length<=220000&&/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s))return s;
+  return s.length<=500?nbSafeHttpUrl(s):"";
 }
 
 const ALL_SERVER_KEYS=[...SPECIAL_SERVERS_6.map(s=>s.key),...SERVERS.map(s=>s.key)];
@@ -1272,14 +1372,16 @@ const NB_DEFAULT_BANNER=`<script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/bdc7932cf7dbb7087ebd1bf9311e996b"><\/script>`;
 
 const NB_PLANS=[
-  {id:"monthly",name:"Monthly",price:99,days:30,tag:"",sub:"₹99 / 30 days"},
-  {id:"yearly",name:"Yearly",price:799,days:365,tag:"BEST VALUE",sub:"₹67 / month"},
-  {id:"lifetime",name:"Lifetime",price:1999,days:36500,tag:"ONE-TIME",sub:"Pay once forever"}
+  {id:"monthly",name:"Monthly",price:5,days:30,tag:"",sub:"₹5 / 30 days"},
+  {id:"yearly",name:"Yearly",price:10,days:365,tag:"BEST VALUE",sub:"₹10 / 1 year"},
+  {id:"lifetime",name:"Lifetime",price:50,days:36500,tag:"ONE-TIME",sub:"Pay once forever"}
 ];
 
 let nbStreamAdCounter=0;
 let nbAdTimerId=null;
 let nbPendingResumeFn=null;
+let nbRemoteMonCfg=null;
+let nbRemoteVip=null;
 
 function nbDefaultMonCfg(){
   return {
@@ -1299,7 +1401,7 @@ function nbDefaultMonCfg(){
 }
 function nbGetMonCfg(){
   const d=nbDefaultMonCfg();
-  const s=get("nb_mon_cfg",null);
+  const s=nbRemoteMonCfg;
   if(!s||typeof s!=="object")return d;
   return {
     ...d,
@@ -1311,11 +1413,46 @@ function nbGetMonCfg(){
     upiId:(typeof s.upiId==="string"&&s.upiId.trim())?s.upiId.trim():NB_DEFAULT_UPI
   };
 }
+const NB_APP_VERSION="1.0";
+function nbCheckAppUpdate(cfg){
+  if(!cfg||!cfg.updateEnabled)return;
+  const ver=String(cfg.updateVersion||"").trim();
+  const url=nbSafeHttpUrl(cfg.updateUrl);
+  if(!ver||!url||ver===NB_APP_VERSION)return;
+  const force=!!cfg.updateForce;
+  if(!force&&get("nb_later_ver","")===ver)return;
+  const d=$("#nbUpdateDlg");
+  if(!d||d.open)return;
+  const title=String(cfg.updateTitle||"New Update Available!").trim();
+  const notes=String(cfg.updateNotes||"Please update Net Box to the latest version.").trim();
+  d.innerHTML=`<div class="nb-pr-wrap">`
+    +`<div class="nb-pr-head"><span class="nb-pr-title">${NB_ICO.spark()} ${esc(title)}</span><span class="nb-pr-timer">v${esc(ver)}</span></div>`
+    +`<p class="nb-pr-note" style="text-align:left;color:#e5e7eb;font-size:13px;white-space:pre-line">${esc(notes)}</p>`
+    +`<div class="nb-pr-actions" style="grid-template-columns:${force?"1fr":"1fr 1fr"}">`
+    +`${force?"":`<button type="button" class="nb-pr-skip" id="nbUpdLater">Later</button>`}`
+    +`<a class="nb-pr-vip" id="nbUpdNow" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${NB_ICO.dl()} Update Now</a>`
+    +`</div></div>`;
+  d.oncancel=e=>{if(force)e.preventDefault();else set("nb_later_ver",ver)};
+  const lb=$("#nbUpdLater");
+  if(lb)lb.onclick=()=>{set("nb_later_ver",ver);d.close()};
+  d.showModal();
+}
+window.nbApplyRemoteMonCfg=cfg=>{
+  nbRemoteMonCfg=cfg;
+  if(typeof nbRefreshAds==="function")nbRefreshAds();
+  nbCheckAppUpdate(cfg);
+};
+window.nbSetRemoteVip=sub=>{
+  nbRemoteVip=sub&&typeof sub==="object"?sub:null;
+  if(typeof nbRefreshAds==="function")nbRefreshAds();
+  if(tab==="Settings")show("Settings");
+};
 function nbGetSub(){
-  const s=get("nb_vip_sub",null);
-  return (s&&typeof s==="object")?s:{active:false,plan:"",until:0,demo:false};
+  const s=nbRemoteVip;
+  return (s&&typeof s==="object")?{active:!!s.active,plan:s.plan||"",until:Number(s.untilMs)||0}:{active:false,plan:"",until:0};
 }
 function nbIsVip(){
+  if(!nbUser())return false;
   const s=nbGetSub();
   return !!(s.active&&(s.plan==="lifetime"||s.until>Date.now()));
 }
@@ -1351,9 +1488,16 @@ function nbRenderAdSlot(el, isInline){
   const cls=isInline?"nb-ad-card inline":"nb-ad-card";
   const topBar=`<div class="nb-ad-top"><span class="nb-ad-badge">AD · Sponsored</span><button type="button" class="nb-ad-dismiss" data-open-vip="1">${NB_ICO.crown()} Remove Ads</button></div>`;
   const spUrl=nbSafeHttpUrl(cfg.sponsorUrl);
-  const spImg=nbSafeHttpUrl(cfg.sponsorImg);
-  if(cfg.sponsorTitle&&spUrl){
-    el.innerHTML=`<div class="${cls}">${topBar}<a class="nb-ad-sponsor" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${spImg?`<img class="nb-ad-thumb" alt="" src="${esc(spImg)}">`:`<div class="nb-ad-icon">${NB_ICO.spark()}</div>`}<div class="nb-ad-body"><b>${esc(cfg.sponsorTitle)}</b>${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div><span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span></a></div>`;
+  const spImg=nbSafeImgSrc(cfg.sponsorImg);
+  if(spImg||(cfg.sponsorTitle&&spUrl)){
+    const hasMeta=!!(cfg.sponsorTitle||cfg.sponsorDesc);
+    const inner=spImg&&!hasMeta
+      ? `<img alt="Sponsored ad" src="${esc(spImg)}" style="display:block;width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.3)">`
+      : `${spImg?`<img class="nb-ad-thumb" alt="Sponsored ad" src="${esc(spImg)}" style="${!spUrl&&!cfg.sponsorTitle?"width:100%;height:auto;max-height:220px;flex:none;object-fit:contain":""}">`:`<div class="nb-ad-icon">${NB_ICO.spark()}</div>`}<div class="nb-ad-body">${cfg.sponsorTitle?`<b>${esc(cfg.sponsorTitle)}</b>`:""}${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div>${spUrl?`<span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span>`:""}`;
+    const body=spUrl
+      ? `<a class="nb-ad-sponsor" style="${spImg&&!hasMeta?"display:block":""}" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${inner}</a>`
+      : `<div class="nb-ad-sponsor" style="${spImg&&!hasMeta?"display:block":""}">${inner}</div>`;
+    el.innerHTML=`<div class="${cls}">${topBar}${body}</div>`;
   } else if(cfg.bannerCode){
     el.innerHTML=`<div class="${cls}">${topBar}${nbMakeAdIframe(cfg.bannerCode)}</div>`;
   } else {
@@ -1388,10 +1532,16 @@ function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
     onDone();
   };
   const spUrl=nbSafeHttpUrl(cfg.sponsorUrl);
-  const spImg=nbSafeHttpUrl(cfg.sponsorImg);
+  const spImg=nbSafeImgSrc(cfg.sponsorImg);
   let mediaHtml="";
-  if(cfg.sponsorTitle&&spUrl){
-    mediaHtml=`<a class="nb-ad-sponsor" style="width:100%;flex-direction:column;text-align:center;gap:10px" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${spImg?`<img class="nb-ad-thumb" style="width:88px;height:88px;flex:0 0 auto" alt="" src="${esc(spImg)}">`:`<div class="nb-ad-icon" style="width:56px;height:56px">${NB_ICO.spark()}</div>`}<div class="nb-ad-body"><b>${esc(cfg.sponsorTitle)}</b>${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div><span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span></a>`;
+  if(spImg||(cfg.sponsorTitle&&spUrl)){
+    const posterTag=spImg?`<img alt="Sponsored ad" src="${esc(spImg)}" style="display:block;max-width:100%;max-height:280px;width:auto;height:auto;border-radius:12px;object-fit:contain;margin:0 auto">`:`<div class="nb-ad-icon" style="width:56px;height:56px;margin:0 auto">${NB_ICO.spark()}</div>`;
+    const metaTag=(cfg.sponsorTitle||cfg.sponsorDesc)?`<div class="nb-ad-body" style="text-align:center">${cfg.sponsorTitle?`<b>${esc(cfg.sponsorTitle)}</b>`:""}${cfg.sponsorDesc?`<span>${esc(cfg.sponsorDesc)}</span>`:""}</div>`:"";
+    const ctaTag=spUrl?`<span class="nb-ad-cta">${esc(cfg.sponsorCta||"Visit")}</span>`:"";
+    const inner=`${posterTag}${metaTag}${ctaTag}`;
+    mediaHtml=spUrl
+      ? `<a class="nb-ad-sponsor" style="width:100%;flex-direction:column;text-align:center;gap:10px" href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer sponsored">${inner}</a>`
+      : `<div class="nb-ad-sponsor" style="width:100%;flex-direction:column;text-align:center;gap:10px">${inner}</div>`;
   } else if(cfg.bannerCode){
     mediaHtml=nbMakeAdIframe(cfg.bannerCode);
   } else {
@@ -1426,60 +1576,79 @@ function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
 }
 function nbOpenSubModal(){
   const d=$("#nbSubDlg");if(!d)return;
+  const u=nbUser();
   const cfg=nbGetMonCfg();
   const curSub=nbGetSub();
   const vip=nbIsVip();
   let selPlan="yearly";
+  let myReqs=[];
+
+  const renderLoginGate=()=>{
+    d.innerHTML=`<div class="nb-sub-wrap">`
+      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Login Required</h2><p>Ad-Free VIP lene ke liye pehle apna account login karo.</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
+      +`<div class="nb-perk-list">`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Zero Banner, Pre-roll & Download Ads</div>`
+      +`<div class="nb-perk-item">${NB_ICO.check()} VIP status sabhi devices par sync hota hai</div>`
+      +`<div class="nb-perk-item">${NB_ICO.check()} Direct UPI payment & instant Owner verification</div>`
+      +`</div>`
+      +`<div class="nb-pay-box">`
+      +`<button type="button" class="nb-pay-btn upi" id="nbGateGoogle">${NB_ICO.shield()} Continue with Google</button>`
+      +`<button type="button" class="nb-pay-btn card" id="nbGateEmail">Use Email Login (Settings)</button>`
+      +`<p class="nb-sub-status" id="nbGateMsg">Login ke baad tum VIP plans dekh sakte ho aur payment reference submit kar sakte ho.</p>`
+      +`</div></div>`;
+    $("#nbSubX").onclick=()=>d.close();
+    $("#nbGateGoogle").onclick=async()=>{
+      try{await auth.signInWithPopup();}
+      catch(e){$("#nbGateMsg").textContent=e.message||"Google login failed."}
+    };
+    $("#nbGateEmail").onclick=()=>{
+      d.close();
+      if($("#dlg")?.open)$("#dlg").close();
+      show("Settings");
+    };
+  };
+
   const render=()=>{
+    if(!nbUser()){renderLoginGate();return}
+    const usr=nbUser();
     const p=NB_PLANS.find(x=>x.id===selPlan)||NB_PLANS[1];
     const hasUpi=!!(cfg.upiId&&NB_UPI_RE.test(cfg.upiId));
     const payHref=nbSafeHttpUrl(cfg.payUrl);
     const upiHref=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.payeeName||"Net Box VIP")}&am=${encodeURIComponent(String(p.price))}&cu=INR&tn=${encodeURIComponent("Net Box VIP "+p.name)}`:"";
+    const reqListHtml=myReqs.length?`<div class="nb-perk-list" style="gap:5px"><b style="font-size:11.5px;color:#fde68a">Your Recent Payment Requests</b>${myReqs.slice(0,4).map(r=>`<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#d1d5db"><span>${esc(r.plan)} · ₹${esc(r.price)} (${esc(r.utr)})</span><span style="font-weight:800;color:${r.status==="approved"?"#34d399":r.status==="rejected"?"#f87171":"#fbbf24"}">${esc(r.status)}</span></div>`).join("")}</div>`:"";
     d.innerHTML=`<div class="nb-sub-wrap">`
-      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan||"VIP")}${curSub.demo?" · Preview Mode":""}) — All ads are turned off.`:`Choose a plan to watch movies & download completely ad-free.`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
+      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan||"VIP")}${curSub.plan==="lifetime"?"":` till ${new Date(curSub.until).toLocaleDateString()}`}) — All ads are turned off.`:`Signed in as <b>${esc(usr.email||"")}</b>`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
       +`<div class="nb-perk-list">`
       +`<div class="nb-perk-item">${NB_ICO.check()} Zero Banner, Pre-roll & Download Ads</div>`
       +`<div class="nb-perk-item">${NB_ICO.check()} Instant 1-Tap Movie & Episode Playback</div>`
       +`<div class="nb-perk-item">${NB_ICO.check()} Instant In-App & Direct MP4 Downloads</div>`
-      +`<div class="nb-perk-item">${NB_ICO.check()} Direct Priority Support</div>`
       +`</div>`
       +`<div class="nb-plan-grid">${NB_PLANS.map(x=>`<button type="button" class="nb-plan-card${x.id===selPlan?" on":""}" data-plan="${x.id}">${x.tag?`<span class="nb-plan-tag">${esc(x.tag)}</span>`:""}<span class="nb-plan-name">${esc(x.name)}</span><span class="nb-plan-price">₹${x.price}</span><span class="nb-plan-sub">${esc(x.sub)}</span></button>`).join("")}</div>`
       +`<div class="nb-pay-box">`
-      +`${hasUpi?`<a class="nb-pay-btn upi" href="${esc(upiHref)}">${NB_ICO.crown()} Pay ₹${p.price} via UPI App</a><div class="nb-utr-row"><input value="${esc(cfg.upiId)}" readonly aria-label="UPI ID"><button type="button" id="nbCopyUpiBtn">Copy UPI</button></div>`:`<p class="nb-sub-status">Owner can add a UPI ID in <b>Settings → Ads & VIP Manager</b> to accept direct payments.</p>`}`
+      +`${hasUpi?`<a class="nb-pay-btn upi" href="${esc(upiHref)}">${NB_ICO.crown()} Pay ₹${p.price} via UPI App</a>`:`<p class="nb-sub-status">Payment UPI temporarily unavailable. Try again shortly.</p>`}`
       +`${payHref?`<a class="nb-pay-btn card" href="${esc(payHref)}" target="_blank" rel="noopener noreferrer">${NB_ICO.ext()} Pay via Razorpay / Card Link</a>`:""}`
-      +`<div class="nb-utr-row"><input id="nbUtrIn" placeholder="After payment, enter UTR / Ref ID"><button type="button" id="nbUtrBtn">Submit</button></div>`
-      +`<p class="nb-sub-status" id="nbSubMsg">${hasUpi?"Payments go directly to the app owner's UPI. VIP activates once verified.":"Demo preview mode lets you test the ad-free experience on this device."}</p>`
-      +`${vip?`<button type="button" class="nb-pay-btn off" id="nbVipOff">Switch Back to Free (Show Ads)</button>`:`<button type="button" class="nb-pay-btn demo" id="nbVipDemo">${NB_ICO.spark()} Preview Ad-Free Mode (Local Test)</button>`}`
-      +`</div></div>`;
+      +`${usr.emailVerified?`<div class="nb-utr-row"><input id="nbUtrIn" placeholder="After payment, enter UTR / Ref ID"><button type="button" id="nbUtrBtn">Submit</button></div>`:`<button type="button" class="nb-pay-btn card" id="nbVerifyInside">Verify Email First (or use Google Login)</button>`}`
+      +`<p class="nb-sub-status" id="nbSubMsg">${hasUpi?"Payment ke baad UTR submit karo — Admin Panel se approve hote hi VIP apne-aap active ho jayega.":"Please contact the app owner to activate VIP."}</p>`
+      +`</div>${reqListHtml}</div>`;
     $("#nbSubX").onclick=()=>d.close();
     d.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selPlan=b.dataset.plan;render()});
-    const cpUpi=$("#nbCopyUpiBtn");
-    if(cpUpi)cpUpi.onclick=async()=>{
-      try{await navigator.clipboard.writeText(cfg.upiId);cpUpi.textContent="Copied ✓"}
-      catch{const inp=cpUpi.previousElementSibling;inp?.select?.();cpUpi.textContent="Selected"}
-      setTimeout(()=>{if(cpUpi.isConnected)cpUpi.textContent="Copy UPI"},1800);
-    };
+    const vb=$("#nbVerifyInside");
+    if(vb)vb.onclick=async()=>{try{await window.NB_FB.resendVerification();$("#nbSubMsg").textContent="Verification email sent!"}catch(e){$("#nbSubMsg").textContent=e.message}};
     const utrBtn=$("#nbUtrBtn");
-    if(utrBtn)utrBtn.onclick=()=>{
+    if(utrBtn)utrBtn.onclick=async()=>{
       const utr=$("#nbUtrIn").value.trim();
       if(utr.length<6){$("#nbSubMsg").textContent="Enter a valid payment UTR / reference number (6+ chars).";return}
-      const reqs=get("nb_sub_requests",[]);
-      reqs.unshift({utr,plan:p.id,price:p.price,at:Date.now(),email:auth?.currentUser?.email||""});
-      set("nb_sub_requests",reqs.slice(0,50));
-      $("#nbUtrIn").value="";
-      $("#nbSubMsg").textContent=`Request saved (${utr}). Share this UTR with the app owner for VIP activation.`;
-    };
-    const demoBtn=$("#nbVipDemo");
-    if(demoBtn)demoBtn.onclick=()=>{
-      set("nb_vip_sub",{active:true,plan:p.id,until:Date.now()+p.days*86400000,demo:true});
-      nbRefreshAds();
-      d.close();
-    };
-    const offBtn=$("#nbVipOff");
-    if(offBtn)offBtn.onclick=()=>{
-      set("nb_vip_sub",{active:false,plan:"",until:0,demo:false});
-      nbRefreshAds();
-      render();
+      utrBtn.disabled=true;utrBtn.textContent="Sending…";
+      try{
+        await window.NB_FB.submitPaymentRequest({utr,plan:p.id,price:p.price});
+        $("#nbUtrIn").value="";
+        $("#nbSubMsg").textContent=`Request submitted (${utr})! Owner verify karte hi tumhara VIP activate ho jayega.`;
+        myReqs=await window.NB_FB.listMyRequests();
+        render();
+      }catch(e){
+        $("#nbSubMsg").textContent=e.message||"Could not submit request.";
+        utrBtn.disabled=false;utrBtn.textContent="Submit";
+      }
     };
   };
   d.onclose=()=>{
@@ -1489,6 +1658,9 @@ function nbOpenSubModal(){
   };
   render();
   if(!d.open)d.showModal();
+  if(u){
+    window.NB_FB.listMyRequests().then(list=>{myReqs=list;if(d.open&&nbUser())render()});
+  }
 }
 
 // ===== SMART CATEGORY MATCHER (Anime / Cartoon / Bollywood / Hollywood / Tollywood / K-Drama / Asian) =====
