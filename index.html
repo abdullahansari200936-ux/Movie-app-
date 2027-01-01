@@ -34,6 +34,11 @@ nav button{flex:1;background:none;font-size:12px;padding:6px 0;color:var(--dim)}
 nav button.on{background:var(--card);color:var(--ink)}
 dialog{margin:auto;width:min(94vw,560px);max-height:88vh;background:var(--card);color:var(--ink);border:0;border-radius:20px;padding:14px}
 iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sb{display:flex;align-items:center;background:var(--card);border-radius:30px;padding:0 6px 0 8px}
+.sb:focus-within{box-shadow:0 0 0 1px #777}
+.sb input{background:none;outline:0}
+.sb button{background:#333;border-radius:50%;padding:9px;display:flex}
 </style>
 </head>
 <body>
@@ -102,6 +107,8 @@ function card(x){
 }
 const grid=a=>a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<p class="pad dim">Abhi yahan kuch nahi hai.</p>`;
 
+const svg=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const ICONS={Home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",Search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",Download:"M12 3v12M7 10l5 5 5-5M4 20h16",History:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l4 2",Settings:"M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"};
 let tab="Home",cat="All",run=0;
 async function home(){
   const id=++run,v=$("#view");
@@ -140,10 +147,10 @@ function mic(){
 function show(t){
   tab=t;run++;const v=$("#view");
   $("#chips").style.display=t==="Home"?"flex":"none";
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.textContent===t));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.n===t));
   if(t==="Home")home();
   if(t==="Search"){
-    v.innerHTML=`<div class="pad"><input id="q" placeholder="Movie ya series ka naam, phir Enter"><button id="mic">🎤 Bol kar search</button></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
+    v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="Movie ya series dhundo"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
     $("#q").onkeydown=e=>{if(e.key==="Enter")search(e.target.value)};$("#mic").onclick=mic;
   }
   if(t==="Download"){
@@ -183,7 +190,7 @@ document.addEventListener("click",e=>{
 });
 $("#chips").innerHTML=["All",...Object.keys(CATS)].map(n=>`<button class="${n==="All"?"on":""}">${n}</button>`).join("");
 $("#chips").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#chips").children].forEach(b=>b.classList.toggle("on",b===e.target));home()};
-["Home","Search","Download","History","Settings"].forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(n);$("#nav").append(b)});
+["Home","Search","Download","History","Settings"].forEach(n=>{const b=document.createElement("button");b.dataset.n=n;b.innerHTML=svg(ICONS[n])+"<span>"+n+"</span>";b.onclick=()=>show(n);$("#nav").append(b)});
 show("Home");
 setTimeout(()=>{$("#splash").style.opacity=0;setTimeout(()=>$("#splash").remove(),400)},2000);
 </script>
