@@ -310,7 +310,19 @@ dialog#nbSubDlg::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px);-
 .nb-perk-list{display:grid;gap:7px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .nb-perk-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#e5e7eb}
 .nb-perk-item svg{color:#34d399;flex-shrink:0}
-.nb-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nb-plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.nb-plan-card:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.7)}
+@keyframes nbPopIn{0%{transform:scale(.82);opacity:0}70%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes nbSpark{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-28px) scale(.4);opacity:0}}
+dialog#nbVipCongratsDlg{width:min(390px,92vw);padding:0;margin:auto;border:1px solid rgba(251,191,36,.65);border-radius:26px;background:radial-gradient(circle at top,#3b2908 0%,#151722 52%,#090a10 100%);color:#f3f4f6;box-shadow:0 30px 90px rgba(0,0,0,.92),0 0 42px rgba(251,191,36,.28);overflow:hidden;animation:nbPopIn .38s cubic-bezier(.22,1,.36,1)}
+dialog#nbVipCongratsDlg::backdrop{background:rgba(0,0,0,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nb-cg-wrap{position:relative;padding:28px 22px 22px;text-align:center;display:grid;gap:12px;justify-items:center}
+.nb-cg-badge{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#fde047,#f59e0b,#d97706);color:#111;box-shadow:0 12px 32px rgba(245,158,11,.45)}
+.nb-cg-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nb-cg-dots i{position:absolute;width:7px;height:7px;border-radius:99px;background:#fde047;animation:nbSpark 1.6s ease-out infinite}
+.nb-cg-title{margin:0;font-size:24px;font-weight:900;background:linear-gradient(135deg,#fef08a,#fbbf24,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nb-cg-sub{margin:0;font-size:13.5px;color:#e5e7eb;line-height:1.45}
+.nb-cg-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.55);color:#6ee7b7;font-size:12px;font-weight:800}
 .nb-plan-card{position:relative;padding:12px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f3f4f6;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}
 .nb-plan-card.on{border-color:#fbbf24;background:linear-gradient(180deg,rgba(245,158,11,.22),rgba(245,158,11,.08));box-shadow:0 0 0 1px rgba(251,191,36,.35)}
 .nb-plan-tag{font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#111;background:#fbbf24;padding:2px 6px;border-radius:999px;margin-bottom:2px}
@@ -350,6 +362,7 @@ dialog#nbSubDlg::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px);-
 <dialog id="nbSubDlg"></dialog>
 <dialog id="nbAdOverlay" class="nb-preroll" aria-live="polite"></dialog>
 <dialog id="nbUpdateDlg" class="nb-preroll" aria-live="assertive"></dialog>
+<dialog id="nbVipCongratsDlg" aria-live="polite"></dialog>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
@@ -1414,6 +1427,7 @@ const NB_DEFAULT_BANNER=`<script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/bdc7932cf7dbb7087ebd1bf9311e996b"><\/script>`;
 
 const NB_PLANS=[
+  {id:"offer4",name:"Starter Offer",price:4,days:25,tag:"1-TIME ONLY",sub:"₹4 / 25 days"},
   {id:"monthly",name:"Monthly",price:5,days:30,tag:"",sub:"₹5 / 30 days"},
   {id:"yearly",name:"Yearly",price:10,days:365,tag:"BEST VALUE",sub:"₹10 / 1 year"},
   {id:"lifetime",name:"Lifetime",price:50,days:36500,tag:"ONE-TIME",sub:"Pay once forever"}
@@ -1427,6 +1441,7 @@ let nbPendingResumeFn=null;
 let nbRemoteMonCfg=null;
 let nbRemoteAdSlots={};
 let nbRemoteVip=null;
+let nbPrevVipActive=null;
 
 function nbDefaultMonCfg(){
   return {
@@ -1495,12 +1510,45 @@ window.nbApplyRemoteAdSlots=slots=>{
   nbRemoteAdSlots=slots&&typeof slots==="object"?slots:{};
   if(typeof nbRefreshAds==="function")nbRefreshAds();
 };
+function nbShowVipCongrats(sub){
+  const cd=$("#nbVipCongratsDlg");if(!cd)return;
+  const planObj=NB_PLANS.find(x=>x.id===sub?.plan);
+  const planLabel=planObj?`${planObj.name} (₹${planObj.price})`:(sub?.plan==="lifetime"?"Lifetime VIP":"VIP Pro");
+  const expTxt=sub?.plan==="lifetime"?"Lifetime · Never expires":(sub?.untilMs?`Valid till ${new Date(Number(sub.untilMs)).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}`:"Active Now");
+  const dots=Array.from({length:12},(_,i)=>`<i style="left:${8+((i*83)%84)}%;top:${18+((i*29)%58)}%;background:${i%3===0?"#fde047":i%3===1?"#34d399":"#fb923c"};animation-delay:${(i*0.14).toFixed(2)}s"></i>`).join("");
+  cd.innerHTML=`<div class="nb-cg-wrap"><div class="nb-cg-dots">${dots}</div>`
+    +`<div class="nb-cg-badge">${NB_ICO.crown("nb-ico")}</div>`
+    +`<h2 class="nb-cg-title">Congratulations!</h2>`
+    +`<p class="nb-cg-sub">Tumhara <b>Net Box VIP</b> active ho gaya hai!<br>Ab sabhi ads band — maze se movies dekho.</p>`
+    +`<span class="nb-cg-pill">${NB_ICO.check()} ${esc(planLabel)} · ${esc(expTxt)}</span>`
+    +`<button type="button" class="nb-pay-btn upi" id="nbCgOk" style="width:100%;margin-top:4px">${NB_ICO.crown()} Start Watching Ad-Free →</button>`
+    +`</div>`;
+  const subDlg=$("#nbSubDlg");if(subDlg?.open)subDlg.close();
+  const adOv=$("#nbAdOverlay");if(adOv?.open){clearInterval(nbAdTimerId);adOv.close();adOv.innerHTML=""}
+  if(!cd.open)cd.showModal();
+  $("#nbCgOk").onclick=()=>cd.close();
+}
 window.nbSetRemoteVip=sub=>{
+  const prevVip=nbPrevVipActive;
   nbRemoteVip=sub&&typeof sub==="object"?sub:null;
-  if(nbIsVip()){
+  const nowVip=nbIsVip();
+  nbPrevVipActive=nowVip;
+  const u=nbUser();
+  if(nowVip){
     nbStopMidRollTimer();
     const ov=$("#nbAdOverlay");
     if(ov&&ov.open){clearInterval(nbAdTimerId);ov.close();ov.innerHTML=""}
+    if(u&&sub){
+      const stamp=String(sub.updatedAt?.seconds||sub.untilMs||"active");
+      const seenKey="nb_cg_"+u.uid;
+      const seen=localStorage.getItem(seenKey);
+      if((prevVip===false)||(seen!==stamp&&prevVip!==null)){
+        try{localStorage.setItem(seenKey,stamp)}catch{}
+        nbShowVipCongrats(sub);
+      } else if(!seen){
+        try{localStorage.setItem(seenKey,stamp)}catch{}
+      }
+    }
   }
   if(typeof nbRefreshAds==="function")nbRefreshAds();
   if(tab==="Settings")show("Settings");
@@ -1716,6 +1764,8 @@ function nbOpenSubModal(){
   const render=()=>{
     if(!nbUser()){renderLoginGate();return}
     const usr=nbUser();
+    const usedOffer4=!!((curSub.plan==="offer4")||myReqs.some(r=>r.plan==="offer4"&&(r.status==="approved"||r.status==="pending")));
+    if(selPlan==="offer4"&&usedOffer4)selPlan="yearly";
     const p=NB_PLANS.find(x=>x.id===selPlan)||NB_PLANS[1];
     const hasUpi=!!(cfg.upiId&&NB_UPI_RE.test(cfg.upiId));
     const payHref=nbSafeHttpUrl(cfg.payUrl);
@@ -1723,37 +1773,38 @@ function nbOpenSubModal(){
     const pnEnc=encodeURIComponent(String(cfg.payeeName||"Net Box VIP").trim().slice(0,50));
     const upiHrefSafe=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${pnEnc}&cu=INR`:"";
     const upiHrefAuto=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${pnEnc}&am=${p.price.toFixed(2)}&cu=INR`:"";
-    const reqListHtml=myReqs.length?`<div class="nb-perk-list" style="gap:5px"><b style="font-size:11.5px;color:#fde68a">Your Recent Payment Requests</b>${myReqs.slice(0,4).map(r=>`<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#d1d5db"><span>${esc(r.plan)} · ₹${esc(r.price)} (${esc(r.utr)})</span><span style="font-weight:800;color:${r.status==="approved"?"#34d399":r.status==="rejected"?"#f87171":"#fbbf24"}">${esc(r.status)}</span></div>`).join("")}</div>`:"";
+    const reqListHtml=myReqs.length?`<div class="nb-perk-list" style="gap:5px"><b style="font-size:11.5px;color:#fde68a">Your Recent Payment Requests</b>${myReqs.slice(0,4).map(r=>`<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#d1d5db"><span>${esc(r.plan==="offer4"?"₹4 Offer":r.plan)} · ₹${esc(r.price)} (${esc(r.utr)})</span><span style="font-weight:800;color:${r.status==="approved"?"#34d399":r.status==="rejected"?"#f87171":"#fbbf24"}">${esc(r.status)}</span></div>`).join("")}</div>`:"";
     const qrHtml=payQrImg?`<div style="display:grid;gap:8px;justify-items:center;padding:12px;border-radius:14px;background:#fff;border:2px solid rgba(251,191,36,.6)"><img src="${esc(payQrImg)}" alt="Scan to pay" style="width:190px;max-width:100%;height:auto;border-radius:8px;object-fit:contain"><span style="font-size:11.5px;font-weight:800;color:#111;text-align:center">Scan & Pay ₹${p.price} (GPay / PhonePe / Paytm)</span><a class="nb-pay-btn upi" href="${esc(payQrImg)}" download="netbox-pay-qr.jpg" style="width:100%;padding:9px 12px;font-size:12px">Save QR (Scan from Gallery)</a></div>`:"";
     d.innerHTML=`<div class="nb-sub-wrap">`
-      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan||"VIP")}${curSub.plan==="lifetime"?"":` till ${new Date(curSub.until).toLocaleDateString()}`}) — All ads are turned off.`:`Signed in as <b>${esc(usr.email||"")}</b>`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
+      +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan==="offer4"?"Starter Offer":curSub.plan||"VIP")}${curSub.plan==="lifetime"?"":` till ${new Date(curSub.until).toLocaleDateString()}`}) — All ads are turned off.`:`Signed in as <b>${esc(usr.email||"")}</b>`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
       +`<div class="nb-perk-list">`
       +`<div class="nb-perk-item">${NB_ICO.check()} Zero Banner, Pre-roll & Download Ads</div>`
       +`<div class="nb-perk-item">${NB_ICO.check()} Instant 1-Tap Movie & Episode Playback</div>`
       +`<div class="nb-perk-item">${NB_ICO.check()} Instant In-App & Direct MP4 Downloads</div>`
       +`</div>`
-      +`<div class="nb-plan-grid">${NB_PLANS.map(x=>`<button type="button" class="nb-plan-card${x.id===selPlan?" on":""}" data-plan="${x.id}">${x.tag?`<span class="nb-plan-tag">${esc(x.tag)}</span>`:""}<span class="nb-plan-name">${esc(x.name)}</span><span class="nb-plan-price">₹${x.price}</span><span class="nb-plan-sub">${esc(x.sub)}</span></button>`).join("")}</div>`
+      +`<div class="nb-plan-grid">${NB_PLANS.map(x=>{const isDis=x.id==="offer4"&&usedOffer4;const tag=isDis?"USED":x.tag;return `<button type="button" class="nb-plan-card${x.id===selPlan?" on":""}" data-plan="${x.id}"${isDis?" disabled":""}>${tag?`<span class="nb-plan-tag">${esc(tag)}</span>`:""}<span class="nb-plan-name">${esc(x.name)}</span><span class="nb-plan-price">₹${x.price}</span><span class="nb-plan-sub">${esc(isDis?"Already claimed":x.sub)}</span></button>`}).join("")}</div>`
       +`<div class="nb-pay-box">`
       +`${qrHtml}`
       +`${payHref?`<a class="nb-pay-btn upi" href="${esc(payHref)}" target="_blank" rel="noopener noreferrer">${NB_ICO.ext()} Pay ₹${p.price} via Razorpay / UPI Link</a>`:""}`
       +`${hasUpi?`<a class="nb-pay-btn ${payQrImg||payHref?"card":"upi"}" href="${esc(upiHrefSafe)}">${NB_ICO.crown()} Open UPI App (Enter ₹${p.price})</a>`:!payQrImg&&!payHref?`<p class="nb-sub-status">Payment method temporarily unavailable. Try again shortly.</p>`:""}`
       +`${hasUpi&&!payQrImg?`<a class="nb-pay-btn card" style="font-size:11.5px;padding:9px 12px;opacity:.9" href="${esc(upiHrefAuto)}">Auto-fill ₹${p.price}.00 (Business / Merchant UPI)</a>`:""}`
       +`${usr.emailVerified?`<div class="nb-utr-row"><input id="nbUtrIn" placeholder="After payment, enter UTR / Ref ID"><button type="button" id="nbUtrBtn">Submit</button></div>`:`<button type="button" class="nb-pay-btn card" id="nbVerifyInside">Verify Email First (or use Google Login)</button>`}`
-      +`<p class="nb-sub-status" id="nbSubMsg">${payQrImg?`<b>Best method:</b> QR Save karo → PhonePe/GPay/Paytm me <b>Scan from Gallery</b> → exact <b>₹${p.price}</b> pay karo → neeche UTR submit karo!`:hasUpi?`UPI app khulne par exact <b>₹${p.price}</b> daal kar pay karo. Payment ke baad UTR submit karo — Admin Panel se approve hote hi VIP activate ho jayega.`:"Please contact the app owner to activate VIP."}</p>`
+      +`<p class="nb-sub-status" id="nbSubMsg">${payQrImg?`<b>Best method:</b> QR Save karo → PhonePe/GPay/Paytm me <b>Scan from Gallery</b> → exact <b>₹${p.price}</b> pay karo → neeche UTR submit karo!`:hasUpi?`UPI app khulne par exact <b>₹${p.price}</b> daal kar pay karo. Payment ke baad UTR submit karo — approve hote hi <b>Congratulations!</b> popup ke saath VIP active ho jayega.`:"Please contact the app owner to activate VIP."}</p>`
       +`</div>${reqListHtml}</div>`;
     $("#nbSubX").onclick=()=>d.close();
-    d.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selPlan=b.dataset.plan;render()});
+    d.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{if(b.disabled)return;selPlan=b.dataset.plan;render()});
     const vb=$("#nbVerifyInside");
     if(vb)vb.onclick=async()=>{try{await window.NB_FB.resendVerification();$("#nbSubMsg").textContent="Verification email sent!"}catch(e){$("#nbSubMsg").textContent=e.message}};
     const utrBtn=$("#nbUtrBtn");
     if(utrBtn)utrBtn.onclick=async()=>{
       const utr=$("#nbUtrIn").value.trim();
       if(utr.length<6){$("#nbSubMsg").textContent="Enter a valid payment UTR / reference number (6+ chars).";return}
+      if(p.id==="offer4"&&usedOffer4){$("#nbSubMsg").textContent="₹4 Starter Offer sirf ek baar milta hai.";return}
       utrBtn.disabled=true;utrBtn.textContent="Sending…";
       try{
         await window.NB_FB.submitPaymentRequest({utr,plan:p.id,price:p.price});
         $("#nbUtrIn").value="";
-        $("#nbSubMsg").textContent=`Request submitted (${utr})! Owner verify karte hi tumhara VIP activate ho jayega.`;
+        $("#nbSubMsg").textContent=`Request submitted (${utr})! Verify hote hi screen par Congratulations popup aayega aur VIP active ho jayega.`;
         myReqs=await window.NB_FB.listMyRequests();
         render();
       }catch(e){
