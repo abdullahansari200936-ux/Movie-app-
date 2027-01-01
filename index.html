@@ -464,6 +464,21 @@ onSnapshot(
   }
 );
 
+// Live sync per-banner / per-popup ad slot overrides published by Owner Admin Panel
+onSnapshot(
+  query(collection(fbDb, "netboxAdSlots"), limit(20)),
+  snap => {
+    const map = {};
+    snap.docs.forEach(d => { map[d.id] = d.data(); });
+    if (typeof window.nbApplyRemoteAdSlots === "function") {
+      window.nbApplyRemoteAdSlots(map);
+    }
+  },
+  err => {
+    console.warn("Ad slots sync warning:", err?.message || err);
+  }
+);
+
 onAuthStateChanged(fbAuth, user => {
   window.NB_FB.currentUser = user || null;
   if (unsubVip) { unsubVip(); unsubVip = null; }
@@ -618,11 +633,14 @@ async function home(){
     const top=trend.results.filter(x=>x.media_type!=="person");
     top.forEach(x=>items[x.media_type+x.id]=x);
     
+    const midIdx=Math.max(1,Math.floor(names.length/2));
     v.innerHTML=`<h2>${t("Top Trending")}</h2><div id="car">${top.slice(0,10).map(x=>`<div class="s" data-k="${x.media_type+x.id}"><img alt="" src="https://image.tmdb.org/t/p/w500${x.poster_path}"></div>`).join("")}</div><div id="info"></div><div id="nbHomeAd"></div>`
-      +names.map((n,i)=>`<h2 class="head">${t(n)}<button data-all="${n}">${t("See all")}</button></h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>`).join("")
-      +`<h2>${t("All movies and series")}</h2><div id="allbox"></div>`;
+      +names.map((n,i)=>`<h2 class="head">${t(n)}<button data-all="${n}">${t("See all")}</button></h2><div class="row">${lists[i].slice(0,15).map(card).join("")}</div>${i===midIdx-1?`<div id="nbHomeAd2"></div>`:""}`).join("")
+      +`<div id="nbHomeAd3"></div><h2>${t("All movies and series")}</h2><div id="allbox"></div>`;
   carousel(top.slice(0,10));
-  nbRenderAdSlot($("#nbHomeAd"),false);
+  nbRenderAdSlot($("#nbHomeAd"),false,"home1");
+  nbRenderAdSlot($("#nbHomeAd2"),false,"home2");
+  nbRenderAdSlot($("#nbHomeAd3"),false,"home3");
   endless($("#allbox"),everything);
   }catch(e){if(id===run)v.innerHTML=`<div class="pad"><p>${t("Could not load")}: ${esc(e.message)}</p><button onclick="home()">${t("Try again")}</button></div>`}
 }
@@ -665,18 +683,19 @@ function show(page){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.n===page));
   if(page==="Home")home();
   if(page==="Search"){
-    v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="${t("Search movies or series")}"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
+    v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="${t("Search movies or series")}"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="nbSearchAd" class="pad" style="padding-bottom:0"></div><div id="res" style="margin-top:14px"></div>`;
     $("#q").onkeydown=e=>{if(e.key==="Enter")search(e.target.value)};$("#mic").onclick=mic;
+    nbRenderAdSlot($("#nbSearchAd"),true,"search");
   }
   if(page==="Stream")stream();
   if(page==="Download"){
     v.innerHTML=`<div class="pad"><h2 style="margin:0">In-App Downloads</h2><div id="nbTabActiveDl"></div><div id="nbDlTabAd"></div><div id="nbOfflineList" style="display:grid;gap:9px"></div><video id="vid" controls playsinline style="margin-top:4px"></video><p class="dim" id="msg"></p><hr style="border:0;border-top:1px solid #262933;margin:8px 0"><h2 style="margin:0">${t("Local video player")}</h2><p class="dim">${t("Choose a video saved on your phone.")}</p><input type="file" id="file" accept="video/*,.mkv"></div>`;
     $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;stopHls();const p=$("#vid");if(nbOfflineUrl){URL.revokeObjectURL(nbOfflineUrl);nbOfflineUrl=null}URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(f);$("#msg").textContent=f.name;p.onerror=()=>$("#msg").textContent=t("This format will not play. Try MP4.");p.play().catch(()=>{})};
-    nbRenderAdSlot($("#nbDlTabAd"),true);
+    nbRenderAdSlot($("#nbDlTabAd"),true,"download");
     nbUpdateProgUi();
     nbRenderOfflineList();
   }
-  if(page==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
+  if(page==="History"){v.innerHTML=`<h2>${t("Watch history")}</h2><div id="nbHistoryAd" class="pad" style="padding-top:0"></div>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;nbRenderAdSlot($("#nbHistoryAd"),true,"history");}
   if(page==="Settings"){
     const u=nbUser();
     const vipNow=nbIsVip();
@@ -1401,8 +1420,11 @@ const NB_PLANS=[
 
 let nbStreamAdCounter=0;
 let nbAdTimerId=null;
+let nbMidRollTimerId=null;
+const NB_MIDROLL_INTERVAL_MS=10*60*1000;
 let nbPendingResumeFn=null;
 let nbRemoteMonCfg=null;
+let nbRemoteAdSlots={};
 let nbRemoteVip=null;
 
 function nbDefaultMonCfg(){
@@ -1410,6 +1432,8 @@ function nbDefaultMonCfg(){
     adsEnabled:true,
     preRollSec:5,
     preRollEvery:1,
+    appOpenSec:5,
+    midRollMin:10,
     bannerCode:NB_DEFAULT_BANNER,
     sponsorTitle:"",
     sponsorDesc:"",
@@ -1462,10 +1486,20 @@ function nbCheckAppUpdate(cfg){
 window.nbApplyRemoteMonCfg=cfg=>{
   nbRemoteMonCfg=cfg;
   if(typeof nbRefreshAds==="function")nbRefreshAds();
+  if($("#dlg")?.open&&nbState&&!nbIsVip()&&nbGetMonCfg().adsEnabled)nbStartMidRollTimer();
   nbCheckAppUpdate(cfg);
+};
+window.nbApplyRemoteAdSlots=slots=>{
+  nbRemoteAdSlots=slots&&typeof slots==="object"?slots:{};
+  if(typeof nbRefreshAds==="function")nbRefreshAds();
 };
 window.nbSetRemoteVip=sub=>{
   nbRemoteVip=sub&&typeof sub==="object"?sub:null;
+  if(nbIsVip()){
+    nbStopMidRollTimer();
+    const ov=$("#nbAdOverlay");
+    if(ov&&ov.open){clearInterval(nbAdTimerId);ov.close();ov.innerHTML=""}
+  }
   if(typeof nbRefreshAds==="function")nbRefreshAds();
   if(tab==="Settings")show("Settings");
 };
@@ -1503,10 +1537,24 @@ function nbMakeAdIframe(code){
   const h=nbAdParseHeight(code);
   return `<div class="nb-ad-ext-wrap" style="min-height:${h}px"><iframe class="nb-ad-ext" title="Advertisement" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" loading="lazy" scrolling="no" style="height:${h}px" srcdoc="${esc(nbAdFrameHtml(code))}"></iframe></div>`;
 }
-function nbRenderAdSlot(el, isInline){
+function nbResolveAdSlot(slotId){
+  const g=nbGetMonCfg();
+  const s=slotId&&nbRemoteAdSlots?nbRemoteAdSlots[slotId]:null;
+  if(s&&s.mode==="off")return {off:true};
+  if(s&&s.mode==="code"&&typeof s.bannerCode==="string"&&s.bannerCode.trim()){
+    return {off:false,bannerCode:s.bannerCode.trim(),sponsorImg:"",sponsorTitle:"",sponsorDesc:"",sponsorCta:"Visit",sponsorUrl:""};
+  }
+  if(s&&s.mode==="photo"&&(nbSafeImgSrc(s.sponsorImg)||(s.sponsorTitle&&nbSafeHttpUrl(s.sponsorUrl)))){
+    return {off:false,bannerCode:"",sponsorImg:s.sponsorImg||"",sponsorTitle:s.sponsorTitle||"",sponsorDesc:s.sponsorDesc||"",sponsorCta:s.sponsorCta||"Visit",sponsorUrl:s.sponsorUrl||""};
+  }
+  return {off:false,bannerCode:g.bannerCode,sponsorImg:g.sponsorImg,sponsorTitle:g.sponsorTitle,sponsorDesc:g.sponsorDesc,sponsorCta:g.sponsorCta,sponsorUrl:g.sponsorUrl};
+}
+function nbRenderAdSlot(el, isInline, slotId=""){
   if(!el)return;
-  const cfg=nbGetMonCfg();
-  if(nbIsVip()||!cfg.adsEnabled){el.innerHTML="";return}
+  const gCfg=nbGetMonCfg();
+  if(nbIsVip()||!gCfg.adsEnabled){el.innerHTML="";return}
+  const cfg=nbResolveAdSlot(slotId);
+  if(cfg.off){el.innerHTML="";return}
   const cls=isInline?"nb-ad-card inline":"nb-ad-card";
   const topBar=`<div class="nb-ad-top"><span class="nb-ad-badge">AD · Sponsored</span><button type="button" class="nb-ad-dismiss" data-open-vip="1">${NB_ICO.crown()} Remove Ads</button></div>`;
   const spUrl=nbSafeHttpUrl(cfg.sponsorUrl);
@@ -1527,23 +1575,54 @@ function nbRenderAdSlot(el, isInline){
   }
   el.querySelectorAll("[data-open-vip]").forEach(b=>b.onclick=()=>nbOpenSubModal());
 }
+function nbStopMidRollTimer(){
+  if(nbMidRollTimerId){clearInterval(nbMidRollTimerId);nbMidRollTimerId=null}
+}
+function nbStartMidRollTimer(){
+  nbStopMidRollTimer();
+  const cfg=nbGetMonCfg();
+  if(nbIsVip()||!cfg.adsEnabled)return;
+  const ms=Math.max(1,Math.min(60,Number(cfg.midRollMin)||10))*60*1000;
+  nbMidRollTimerId=setInterval(()=>{
+    const c=nbGetMonCfg();
+    if(!$("#dlg")?.open||!nbState||nbIsVip()||!c.adsEnabled){nbStopMidRollTimer();return}
+    if($("#nbAdOverlay")?.open||$("#nbSubDlg")?.open||$("#nbUpdateDlg")?.open)return;
+    nbRunPreRollAd({
+      mode:"midroll",
+      slotId:"midroll",
+      forceSec:5,
+      reason:"Short break while watching — upgrade to VIP for uninterrupted movies."
+    });
+  },ms);
+}
 function nbRefreshAds(){
   nbUpdateVipUi();
-  nbRenderAdSlot($("#nbHomeAd"),false);
-  nbRenderAdSlot($("#nbDlTabAd"),true);
-  nbRenderAdSlot($("#nbStreamAd"),true);
+  nbRenderAdSlot($("#nbHomeAd"),false,"home1");
+  nbRenderAdSlot($("#nbHomeAd2"),false,"home2");
+  nbRenderAdSlot($("#nbHomeAd3"),false,"home3");
+  nbRenderAdSlot($("#nbSearchAd"),true,"search");
+  nbRenderAdSlot($("#nbHistoryAd"),true,"history");
+  nbRenderAdSlot($("#nbDlTabAd"),true,"download");
+  nbRenderAdSlot($("#nbStreamAd"),true,"stream1");
+  nbRenderAdSlot($("#nbStreamAd2"),true,"stream2");
+  if(nbIsVip()||!nbGetMonCfg().adsEnabled)nbStopMidRollTimer();
 }
-function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
-  const cfg=nbGetMonCfg();
-  if(nbIsVip()||!cfg.adsEnabled){onDone();return}
+function nbRunPreRollAd({mode="stream",slotId="",reason="",forceSec=0,onDone=()=>{}}){
+  const gCfg=nbGetMonCfg();
+  if(nbIsVip()||!gCfg.adsEnabled){onDone();return}
+  const effSlot=slotId||(mode==="appopen"?"appopen":mode==="midroll"?"midroll":mode==="reward"?"download":"stream1");
+  const cfg=nbResolveAdSlot(effSlot);
+  if(cfg.off){onDone();return}
   if(mode==="stream"){
     nbStreamAdCounter++;
-    if(cfg.preRollEvery>1&&((nbStreamAdCounter-1)%cfg.preRollEvery!==0)){onDone();return}
+    if(gCfg.preRollEvery>1&&((nbStreamAdCounter-1)%gCfg.preRollEvery!==0)){onDone();return}
   }
   const ov=$("#nbAdOverlay");
   if(!ov){onDone();return}
   clearInterval(nbAdTimerId);
-  let left=cfg.preRollSec;
+  let left=mode==="appopen"
+    ? Math.max(3,Math.min(30,Number(gCfg.appOpenSec)||forceSec||5))
+    : (forceSec>0?Math.max(forceSec,Number(gCfg.preRollSec)||5):(Number(gCfg.preRollSec)||5));
   let finished=false;
   const finish=()=>{
     if(finished)return;
@@ -1569,8 +1648,9 @@ function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
   } else {
     mediaHtml=`<div class="nb-ad-sponsor" style="flex-direction:column;text-align:center;gap:10px"><div class="nb-ad-icon" style="width:56px;height:56px">${NB_ICO.crown()}</div><div class="nb-ad-body"><b>Net Box VIP Pro</b><span>Support the app or unlock ad-free streaming forever.</span></div></div>`;
   }
-  const title=mode==="reward"?"Sponsored Ad · Unlock Download":"Sponsored Ad";
-  ov.innerHTML=`<div class="nb-pr-wrap"><div class="nb-pr-head"><span class="nb-pr-title">${NB_ICO.shield()} ${esc(title)}</span><span class="nb-pr-timer" id="nbPrTimer">Skip in ${left}s</span></div><div class="nb-pr-media">${mediaHtml}</div><p class="nb-pr-note">${esc(reason||"Free streaming is supported by ads. Upgrade to VIP for zero ads.")}</p><div class="nb-pr-actions"><button type="button" class="nb-pr-skip" id="nbPrSkip" disabled>Wait ${left}s…</button><button type="button" class="nb-pr-vip" id="nbPrVip">${NB_ICO.crown()} Go Ad-Free</button></div></div>`;
+  const title=mode==="appopen"?"Welcome · Sponsored Ad":mode==="midroll"?"Mid-Movie Ad Break":mode==="reward"?"Sponsored Ad · Unlock Download":"Sponsored Ad";
+  const doneTxt=mode==="appopen"?"Continue to App →":mode==="midroll"?"Continue Watching →":mode==="reward"?"Start Download →":"Skip Ad →";
+  ov.innerHTML=`<div class="nb-pr-wrap"><div class="nb-pr-head"><span class="nb-pr-title">${NB_ICO.shield()} ${esc(title)}</span><span class="nb-pr-timer" id="nbPrTimer">${left}s</span></div><div class="nb-pr-media">${mediaHtml}</div><p class="nb-pr-note">${esc(reason||"Free streaming is supported by ads. Upgrade to VIP for zero ads.")}</p><div class="nb-pr-actions"><button type="button" class="nb-pr-skip" id="nbPrSkip" disabled>Wait ${left}s…</button><button type="button" class="nb-pr-vip" id="nbPrVip">${NB_ICO.crown()} Go Ad-Free</button></div></div>`;
   ov.oncancel=e=>{if(left>0)e.preventDefault();else{e.preventDefault();finish()}};
   if(!ov.open)ov.showModal();
   const skipBtn=$("#nbPrSkip"),tmr=$("#nbPrTimer");
@@ -1589,9 +1669,9 @@ function nbRunPreRollAd({mode="stream",reason="",onDone=()=>{}}){
       tmr.textContent="Ready";
       skipBtn.disabled=false;
       skipBtn.classList.add("ready");
-      skipBtn.textContent=mode==="reward"?"Start Download →":"Skip Ad →";
+      skipBtn.textContent=doneTxt;
     } else {
-      tmr.textContent=`Skip in ${left}s`;
+      tmr.textContent=`${left}s`;
       skipBtn.textContent=`Wait ${left}s…`;
     }
   },1000);
@@ -1637,7 +1717,9 @@ function nbOpenSubModal(){
     const p=NB_PLANS.find(x=>x.id===selPlan)||NB_PLANS[1];
     const hasUpi=!!(cfg.upiId&&NB_UPI_RE.test(cfg.upiId));
     const payHref=nbSafeHttpUrl(cfg.payUrl);
-    const upiHref=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.payeeName||"Net Box VIP")}&am=${encodeURIComponent(String(p.price))}&cu=INR&tn=${encodeURIComponent("Net Box VIP "+p.name)}`:"";
+    const pnEnc=encodeURIComponent(String(cfg.payeeName||"Net Box VIP").trim().slice(0,50));
+    const upiHrefSafe=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${pnEnc}&cu=INR`:"";
+    const upiHrefAuto=hasUpi?`upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${pnEnc}&am=${p.price.toFixed(2)}&cu=INR`:"";
     const reqListHtml=myReqs.length?`<div class="nb-perk-list" style="gap:5px"><b style="font-size:11.5px;color:#fde68a">Your Recent Payment Requests</b>${myReqs.slice(0,4).map(r=>`<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#d1d5db"><span>${esc(r.plan)} · ₹${esc(r.price)} (${esc(r.utr)})</span><span style="font-weight:800;color:${r.status==="approved"?"#34d399":r.status==="rejected"?"#f87171":"#fbbf24"}">${esc(r.status)}</span></div>`).join("")}</div>`:"";
     d.innerHTML=`<div class="nb-sub-wrap">`
       +`<div class="nb-sub-head"><div><h2>${NB_ICO.crown()} Net Box VIP Pro</h2><p>${vip?`Active (${esc(curSub.plan||"VIP")}${curSub.plan==="lifetime"?"":` till ${new Date(curSub.until).toLocaleDateString()}`}) — All ads are turned off.`:`Signed in as <b>${esc(usr.email||"")}</b>`}</p></div><button type="button" class="nb-sub-x" id="nbSubX" aria-label="Close">${NB_ICO.close()}</button></div>`
@@ -1648,10 +1730,11 @@ function nbOpenSubModal(){
       +`</div>`
       +`<div class="nb-plan-grid">${NB_PLANS.map(x=>`<button type="button" class="nb-plan-card${x.id===selPlan?" on":""}" data-plan="${x.id}">${x.tag?`<span class="nb-plan-tag">${esc(x.tag)}</span>`:""}<span class="nb-plan-name">${esc(x.name)}</span><span class="nb-plan-price">₹${x.price}</span><span class="nb-plan-sub">${esc(x.sub)}</span></button>`).join("")}</div>`
       +`<div class="nb-pay-box">`
-      +`${hasUpi?`<a class="nb-pay-btn upi" href="${esc(upiHref)}">${NB_ICO.crown()} Pay ₹${p.price} via UPI App</a>`:`<p class="nb-sub-status">Payment UPI temporarily unavailable. Try again shortly.</p>`}`
-      +`${payHref?`<a class="nb-pay-btn card" href="${esc(payHref)}" target="_blank" rel="noopener noreferrer">${NB_ICO.ext()} Pay via Razorpay / Card Link</a>`:""}`
+      +`${payHref?`<a class="nb-pay-btn upi" href="${esc(payHref)}" target="_blank" rel="noopener noreferrer">${NB_ICO.ext()} Pay ₹${p.price} via Razorpay / UPI Link</a>`:""}`
+      +`${hasUpi?`<a class="nb-pay-btn ${payHref?"card":"upi"}" href="${esc(upiHrefSafe)}">${NB_ICO.crown()} Pay ₹${p.price} via UPI App</a>`:`<p class="nb-sub-status">Payment UPI temporarily unavailable. Try again shortly.</p>`}`
+      +`${hasUpi?`<a class="nb-pay-btn card" style="font-size:11.5px;padding:9px 12px;opacity:.9" href="${esc(upiHrefAuto)}">Auto-fill ₹${p.price}.00 (Business / Merchant UPI)</a>`:""}`
       +`${usr.emailVerified?`<div class="nb-utr-row"><input id="nbUtrIn" placeholder="After payment, enter UTR / Ref ID"><button type="button" id="nbUtrBtn">Submit</button></div>`:`<button type="button" class="nb-pay-btn card" id="nbVerifyInside">Verify Email First (or use Google Login)</button>`}`
-      +`<p class="nb-sub-status" id="nbSubMsg">${hasUpi?"Payment ke baad UTR submit karo — Admin Panel se approve hote hi VIP apne-aap active ho jayega.":"Please contact the app owner to activate VIP."}</p>`
+      +`<p class="nb-sub-status" id="nbSubMsg">${hasUpi?`UPI app khulne par exact <b>₹${p.price}</b> daal kar pay karo (security block avoid karne ke liye manual amount hai). Payment ke baad UTR submit karo — Admin Panel se approve hote hi VIP activate ho jayega.`:"Please contact the app owner to activate VIP."}</p>`
       +`</div>${reqListHtml}</div>`;
     $("#nbSubX").onclick=()=>d.close();
     d.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selPlan=b.dataset.plan;render()});
@@ -2151,6 +2234,7 @@ async function open_(x){
         </div>
       </div>
 
+      <div id="nbStreamAd2"></div>
       <div class="nb-rec-sec">
         <div class="nb-rec-head">
           <span class="nb-rec-title" id="nbRecTitle">${NB_ICO.spark()} ${esc(initCat.title)} <span class="nb-badge nb-badge-cat">${esc(initCat.label)}</span></span>
@@ -2214,14 +2298,16 @@ async function open_(x){
 
   nbUpdateProgUi();
   nbUpdateVipUi();
-  nbRenderAdSlot($("#nbStreamAd"),true);
+  nbRenderAdSlot($("#nbStreamAd"),true,"stream1");
+  nbRenderAdSlot($("#nbStreamAd2"),true,"stream2");
   nbRender25("");
-  nbRunPreRollAd({mode:"stream",reason:"Short ad before streaming starts — or go VIP for instant play.",onDone:()=>{if(nbState)nbApplyStream(false)}});
+  nbRunPreRollAd({mode:"stream",slotId:"stream1",reason:"Short ad before streaming starts — or go VIP for instant play.",onDone:()=>{if(nbState){nbApplyStream(false);nbStartMidRollTimer()}}});
   if(type==="tv")nbInitTv();
   nbLoadDetailsAndSimilar(x,type);
 }
 $("#dlg").onclose=()=>{
   clearTimeout(nbLoadTimer);
+  nbStopMidRollTimer();
   stopNbPlayerHls();
   const f=$("#nbIframe");if(f)f.src="about:blank";
   const v=$("#nbNativeVid");if(v){v.pause();v.src=""}
@@ -2243,7 +2329,17 @@ $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c)pick(c)};
 show("Home");
 nbUpdateVipUi();
 $("#nbHdrVip").onclick=()=>nbOpenSubModal();
-$("#go").onclick=()=>{$("#splash").style.opacity=0;setTimeout(()=>$("#splash").remove(),400)};
+$("#go").onclick=()=>{
+  const sp=$("#splash");
+  if(sp){sp.style.opacity=0;sp.style.pointerEvents="none";setTimeout(()=>sp.remove(),350);}
+  nbRunPreRollAd({
+    mode:"appopen",
+    slotId:"appopen",
+    forceSec:5,
+    reason:"Free streaming is supported by ads. Upgrade to VIP for zero ads.",
+    onDone:()=>nbRefreshAds()
+  });
+};
 const fan=a=>a.slice(0,5).forEach((p,i)=>$("#fan").children[i].style.backgroundImage=`url(https://image.tmdb.org/t/p/w342${p})`);
 fan(get("fan",[]));
 if(key())api("/trending/all/week").then(d=>{const a=d.results.map(x=>x.poster_path).filter(Boolean).slice(0,5);set("fan",a);fan(a)}).catch(()=>{});
