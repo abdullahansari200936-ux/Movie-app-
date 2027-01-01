@@ -212,21 +212,21 @@ function mic(){
   const r=new S;r.lang="en-IN";r.onresult=e=>{$("#q").value=e.results[0][0].transcript;search($("#q").value)};r.start();
 }
 
-function show(t){
-  tab=t;run++;const v=$("#view");
-  $("#chips").style.display=t==="Home"?"flex":"none";
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.n===t));
-  if(t==="Home")home();
-  if(t==="Search"){
+function show(page){
+  tab=page;run++;const v=$("#view");
+  $("#chips").style.display=page==="Home"?"flex":"none";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.n===page));
+  if(page==="Home")home();
+  if(page==="Search"){
     v.innerHTML=`<div class="pad"><div class="sb"><input id="q" type="search" enterkeyhint="search" placeholder="${t("Search movies or series")}"><button id="mic" aria-label="Bol kar search">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3")}</button></div></div><div class="row chips">${get("searches",[]).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div><div id="res" style="margin-top:14px"></div>`;
     $("#q").onkeydown=e=>{if(e.key==="Enter")search(e.target.value)};$("#mic").onclick=mic;
   }
-  if(t==="Download"){
+  if(page==="Download"){
     v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Local video player")}</h2><p class="dim">${t("Choose a video saved on your phone.")}</p><input type="file" id="file" accept="video/*,.mkv"><video id="vid" controls playsinline></video><p class="dim" id="msg"></p></div>`;
     $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const p=$("#vid");URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(f);$("#msg").textContent=f.name;p.onerror=()=>$("#msg").textContent=t("This format will not play. Try MP4.");p.play().catch(()=>{})};
   }
-  if(t==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
-  if(t==="Settings"){
+  if(page==="History")v.innerHTML=`<h2>${t("Watch history")}</h2>${grid(get("history",[]))}<div class="pad"><button id="clear">${t("Clear history")}</button></div>`;
+  if(page==="Settings"){
     const u=auth?.currentUser;
     v.innerHTML=`<div class="pad"><h2 style="margin:0">${t("Account")}</h2>${!auth?`<p class="dim">${t("Add the FIREBASE config in the code to log in.")}</p>`:u?`<p>${esc(u.email)}</p><button id="out">${t("Log out")}</button>`:`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="${t("Password (6+ characters)")}"><button class="main" id="in">${t("Log in")}</button><button id="up">${t("Create account")}</button><button id="gg">${t("Log in with Google")}</button>`}<p id="err" class="dim"></p><h2 style="margin:0">${t("Glass effect")}</h2><label>${t("Transparency")}<input type="range" id="ga" min="0" max="50" value="${50-get("ga",12)}"></label><label>${t("Blur")}<input type="range" id="gb" min="0" max="30" value="${get("gb",14)}"></label><h2 style="margin:0">${t("Language")}</h2><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><h2 style="margin:0">TMDB API key</h2><input id="k" value="${esc(get("tmdb",""))}" placeholder="API key paste karo"><button id="save">${t("Save key")}</button><button id="clear">${t("Clear history")}</button><p class="dim">${t("Movie data from TMDB.")} This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
     const go=f=>f().catch(e=>$("#err").textContent=e.message);
@@ -246,8 +246,8 @@ async function open_(x){
   d.showModal(); $("#close").onclick=()=>d.close();
   const box=$("#tr");
   try{const r=await api(`/${x.media_type}/${x.id}/videos`);
-    const t=r.results.find(a=>a.site==="YouTube"&&a.type==="Trailer")||r.results.find(a=>a.site==="YouTube");
-    box.innerHTML=t?`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(t.key)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`:`<p class="dim">${t("No trailer available.")}</p>`;
+    const clip=r.results.find(a=>a.site==="YouTube"&&a.type==="Trailer")||r.results.find(a=>a.site==="YouTube");
+    box.innerHTML=clip?`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(clip.key)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`:`<p class="dim">${t("No trailer available.")}</p>`;
   }catch{box.innerHTML=`<p class="dim">${t("No trailer available.")}</p>`}
 }
 $("#dlg").onclose=()=>$("#dlg").innerHTML="";
